@@ -6,7 +6,6 @@
   "dependencies": ["lucide-react"],
   "registryDependencies": [
     "button",
-    "popover",
     "https://uaiblocks.dev/r/uai-theme.json",
     "https://uaiblocks.dev/r/uai-utils.json"
   ],

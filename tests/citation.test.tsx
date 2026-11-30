@@ -186,3 +186,24 @@ test("renders every variant and guards compound children", () => {
   }
   expect(() => render(<CitationTrigger />)).toThrow("CitationTrigger must be used within Citation");
 });
+
+test("closes on a press outside the citation or on Escape, but not on a press inside", async () => {
+  const user = userEvent.setup();
+  const view = render(<Fixture defaultOpen />);
+  const trigger = screen.getByRole("button", { name: "Source 1" });
+  await user.click(screen.getByText("by roughly 45%"));
+  await user.click(screen.getByText("Emissions fall by around 45%."));
+  expect(trigger.getAttribute("aria-expanded")).toBe("true");
+  await user.click(document.body);
+  expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  expect(screen.queryByRole("group")).toBeNull();
+
+  // Hover opens without focus, so Escape has to be caught outside the citation.
+  (document.activeElement as HTMLElement | null)?.blur();
+  fireEvent.pointerEnter(citationRoot(view.container), { pointerType: "mouse" });
+  await wait(200);
+  expect(trigger.getAttribute("aria-expanded")).toBe("true");
+  await user.keyboard("{Escape}");
+  expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(document.body);
+});

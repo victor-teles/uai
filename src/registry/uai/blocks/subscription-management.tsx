@@ -657,9 +657,8 @@ export function SubscriptionManagementPlanSubmit({
   );
 }
 
-export type SubscriptionManagementPlanConfirmProps = Omit<
-  ComponentProps<typeof ConfirmationDialogContent>,
-  "onCloseAutoFocus"
+export type SubscriptionManagementPlanConfirmProps = ComponentProps<
+  typeof ConfirmationDialogContent
 >;
 
 /**
@@ -670,8 +669,16 @@ export type SubscriptionManagementPlanConfirmProps = Omit<
 export function SubscriptionManagementPlanConfirm(props: SubscriptionManagementPlanConfirmProps) {
   const plans = usePlans("SubscriptionManagementPlanConfirm");
   const { variant } = useManagement("SubscriptionManagementPlanConfirm");
-  const { registerConfirm } = plans;
+  const { registerConfirm, status, submitRef } = plans;
   useLayoutEffect(registerConfirm, [registerConfirm]);
+  // The dialog opens from a form submit, not a dialog trigger, so neither primitive has a trigger
+  // to return focus to. Put it back on the submit button once the dialog closes.
+  const wasConfirming = useRef(false);
+  useEffect(() => {
+    const closed = wasConfirming.current && status !== "confirming";
+    wasConfirming.current = status === "confirming";
+    if (closed) submitRef.current?.focus();
+  }, [status, submitRef]);
   return (
     <ConfirmationDialog
       variant={dialogVariants[variant]}
@@ -680,14 +687,7 @@ export function SubscriptionManagementPlanConfirm(props: SubscriptionManagementP
         if (!open) plans.dismiss();
       }}
     >
-      <ConfirmationDialogContent
-        data-slot="subscription-management-plan-confirm"
-        {...props}
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          plans.submitRef.current?.focus();
-        }}
-      />
+      <ConfirmationDialogContent data-slot="subscription-management-plan-confirm" {...props} />
     </ConfirmationDialog>
   );
 }

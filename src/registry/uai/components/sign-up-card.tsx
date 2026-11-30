@@ -623,9 +623,10 @@ export function SignUpCardCheckbox({
       disabled={disabled || submitting}
       aria-describedby={describedBy || undefined}
       aria-invalid={ariaInvalid ?? (consentInvalid || undefined)}
-      onCheckedChange={(checked) => {
+      // Forwards every argument: Base UI passes event details after the checked state.
+      onCheckedChange={(checked, ...details) => {
         if (checked === true) setConsentInvalid(false);
-        onCheckedChange?.(checked);
+        onCheckedChange?.(checked, ...details);
       }}
     />
   );

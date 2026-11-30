@@ -409,7 +409,7 @@ export function ProductListingPreview({ variant = "grid" }: { variant?: ProductL
     accessibility: [
       'Categories and pagination are labelled nav landmarks of real links; the current entry carries aria-current="page".',
       "The result count is a polite status region, so filter and sort changes are announced without moving focus.",
-      "Sort and filter selects are labelled and open a listbox below the trigger; filters are Filter Bar controls with named remove buttons on each chip.",
+      "Sort and filter controls are menu buttons named by their label and current choice, and open a radio menu below the trigger; filters are Filter Bar controls with named remove buttons on each chip.",
       "Each product is a list item labelled by its h3 name; the name link stretches across the card and shows one visible focus ring on the card.",
       "Disabled previous and next links drop their href and set aria-disabled.",
     ],

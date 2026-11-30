@@ -1,7 +1,7 @@
 "use client";
 
 import { cva } from "class-variance-authority";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   type ComponentProps,
   createContext,
@@ -16,14 +16,14 @@ import {
   useState,
 } from "react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Label } from "@/components/ui/label";
 import {
   FilterBar,
   type FilterBarProps,
@@ -40,9 +40,8 @@ const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : us
 type RegisterOptionLabel = (value: string, label: ReactNode) => () => void;
 
 /**
- * Base UI's SelectValue prints the raw value unless it knows the label, and its items only mount
- * while the list is open. Options render once more inside this context, outside the Select, to
- * report their labels; Radix shows the same label either way.
+ * Menu items only mount while the menu is open, but the trigger shows the current choice's label.
+ * Options render once more inside this context, outside the menu, to report their labels.
  */
 const OptionLabelsContext = createContext<RegisterOptionLabel | null>(null);
 
@@ -317,20 +316,23 @@ export function ProductListingCount({ className, ...props }: ComponentProps<"p">
 }
 
 type ListingSelectProps = Omit<
-  ComponentProps<typeof SelectTrigger>,
-  "id" | "size" | "value" | "defaultValue" | "onChange" | "name"
+  ComponentProps<typeof Button>,
+  "id" | "value" | "defaultValue" | "onChange" | "name" | "variant" | "size" | "asChild"
 > & {
   label?: ReactNode;
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
+  /** Submits the current value with a surrounding form. */
   name?: string;
 };
 
 /**
- * The block's one select: a labelled pill trigger and a Uai floating menu that drops below the
- * trigger (14px corners, 4px padding, outline, offset shadow, 180ms pop-in from the trigger), so
- * it never lands on the controls beside it.
+ * The block's one single-choice control: a labelled pill trigger and a Uai floating menu that
+ * drops below the trigger (14px corners, 4px padding, outline, offset shadow, 180ms pop-in from
+ * the trigger), so it never lands on the controls beside it. A dropdown menu rather than a select,
+ * because both Radix and Base UI position a menu below its trigger, while their selects default
+ * to covering it.
  */
 function ListingSelect({
   slot,
@@ -351,77 +353,96 @@ function ListingSelect({
   return (
     <div data-slot={slot} className="inline-flex items-center gap-2">
       <Label
+        id={`${id}-label`}
         htmlFor={id}
         className="text-[12.5px] leading-[inherit] font-normal text-subtle-foreground select-auto"
       >
         {label}
       </Label>
-      <Select
-        name={name}
-        value={current}
-        onValueChange={(next: string | null) => {
-          if (next === null) return;
-          if (value === undefined) setInternal(next);
-          onValueChange?.(next);
-        }}
-      >
-        <SelectTrigger
-          data-slot={`${slot}-select`}
-          className={cn(
-            "w-auto cursor-pointer gap-1 rounded-full border-0 bg-secondary py-0 pr-2 pl-2.5 text-[12.5px]/[18px] font-medium text-foreground shadow-none data-[size=default]:h-7 dark:bg-secondary [&_svg]:size-3.5",
-            "transition-[background-color] duration-120 ease-[ease-out] hover:bg-[color-mix(in_oklab,var(--secondary)_85%,var(--foreground))] motion-reduce:transition-none dark:hover:bg-[color-mix(in_oklab,var(--secondary)_85%,var(--foreground))]",
-            "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
-            className,
-          )}
-          {...props}
-          id={id}
-        >
-          <SelectValue>{current === undefined ? undefined : labels[current]}</SelectValue>
-        </SelectTrigger>
-        <SelectContent
-          position="popper"
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="secondary"
+            data-slot={`${slot}-select`}
+            className={cn(
+              "h-7 w-auto cursor-pointer gap-1 rounded-full border-0 bg-secondary py-0 pr-2 pl-2.5 text-[12.5px]/[18px] font-medium text-foreground shadow-none has-[>svg]:pr-2 has-[>svg]:pl-2.5 dark:bg-secondary [&_svg]:size-3.5",
+              "transition-[background-color] duration-120 ease-[ease-out] hover:bg-[color-mix(in_oklab,var(--secondary)_85%,var(--foreground))] motion-reduce:transition-none dark:hover:bg-[color-mix(in_oklab,var(--secondary)_85%,var(--foreground))]",
+              "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
+              className,
+            )}
+            {...props}
+            id={id}
+            aria-labelledby={`${id}-label ${id}-value`}
+          >
+            <span id={`${id}-value`} className="min-w-0 truncate">
+              {current === undefined ? undefined : labels[current]}
+            </span>
+            <ChevronDown className="text-muted-foreground" strokeWidth={2.2} aria-hidden="true" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
           side="bottom"
           align={align}
           sideOffset={6}
-          className="min-w-40 rounded-[14px] border-0 bg-popover text-popover-foreground shadow-[0_0_0_1px_var(--border-strong),0_12px_28px_-10px_oklch(0_0_0/0.32),0_2px_6px_-2px_oklch(0_0_0/0.12)] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] data-[side=bottom]:translate-y-0 data-[state=closed]:zoom-out-96 data-closed:zoom-out-96 data-[state=open]:zoom-in-96 data-open:zoom-in-96 data-[state=open]:[--tw-enter-translate-x:0]! data-open:[--tw-enter-translate-x:0]! data-[state=open]:[--tw-enter-translate-y:0]! data-open:[--tw-enter-translate-y:0]! motion-reduce:data-[state=closed]:animate-none motion-reduce:data-closed:animate-none motion-reduce:data-[state=open]:animate-none motion-reduce:data-open:animate-none"
+          className="min-w-40 rounded-[14px] border-0 bg-popover p-1 ring-0 text-popover-foreground shadow-[0_0_0_1px_var(--border-strong),0_12px_28px_-10px_oklch(0_0_0/0.32),0_2px_6px_-2px_oklch(0_0_0/0.12)] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] data-[side=bottom]:slide-in-from-top-0 data-[state=closed]:zoom-out-96 data-closed:zoom-out-96 data-[state=open]:zoom-in-96 data-open:zoom-in-96 motion-reduce:data-[state=closed]:animate-none motion-reduce:data-closed:animate-none motion-reduce:data-[state=open]:animate-none motion-reduce:data-open:animate-none"
         >
-          {children}
-        </SelectContent>
-      </Select>
+          <DropdownMenuRadioGroup
+            value={current}
+            onValueChange={(next: string) => {
+              if (value === undefined) setInternal(next);
+              onValueChange?.(next);
+            }}
+          >
+            {children}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {name === undefined ? null : <input type="hidden" name={name} value={current ?? ""} />}
       <OptionLabelsContext.Provider value={registerLabel}>{children}</OptionLabelsContext.Provider>
     </div>
   );
 }
 
+type ListingSelectOptionProps = ComponentProps<typeof DropdownMenuRadioItem> & { value: string };
+
 function ListingSelectOption({
   slot,
   className,
+  children,
   ...props
-}: ComponentProps<typeof SelectItem> & { slot: string }) {
-  const collecting = useReportOptionLabel(String(props.value), props.children);
+}: ListingSelectOptionProps & { slot: string }) {
+  const collecting = useReportOptionLabel(props.value, children);
   if (collecting) return null;
   return (
-    <SelectItem
+    <DropdownMenuRadioItem
       data-slot={slot}
       className={cn(
-        "min-h-8 cursor-pointer rounded-[10px] py-1.5 pr-8 pl-2.5 text-[13px]/[18px] text-foreground focus:bg-accent focus:text-foreground",
+        "group/option min-h-8 cursor-pointer gap-2 rounded-[10px] py-1.5 pr-2 pl-2.5 text-[13px]/[18px] text-foreground focus:bg-accent focus:text-foreground [&>span:first-child]:hidden",
         className,
       )}
       {...props}
-    />
+    >
+      <span className="min-w-0 flex-1">{children}</span>
+      <Check
+        className="invisible size-3.5 text-foreground group-aria-checked/option:visible"
+        strokeWidth={2.4}
+        aria-hidden="true"
+      />
+    </DropdownMenuRadioItem>
   );
 }
 
 export type ProductListingSortProps = ListingSelectProps;
 
-/** A labelled select for sort order. Compose ProductListingSortOption items inside. */
+/** A labelled menu button for sort order. Compose ProductListingSortOption items inside. */
 export function ProductListingSort({ label = "Sort by", ...props }: ProductListingSortProps) {
   useListing("ProductListingSort");
   return <ListingSelect {...props} label={label} slot="product-listing-sort" align="end" />;
 }
 
 /** One sort order inside ProductListingSort. */
-export function ProductListingSortOption(props: ComponentProps<typeof SelectItem>) {
+export function ProductListingSortOption(props: ListingSelectOptionProps) {
   useListing("ProductListingSortOption");
   return <ListingSelectOption {...props} slot="product-listing-sort-option" />;
 }
@@ -438,7 +459,7 @@ export function ProductListingFilterSelect(props: ProductListingFilterSelectProp
 }
 
 /** One choice inside ProductListingFilterSelect. */
-export function ProductListingFilterOption(props: ComponentProps<typeof SelectItem>) {
+export function ProductListingFilterOption(props: ListingSelectOptionProps) {
   useListing("ProductListingFilterOption");
   return <ListingSelectOption {...props} slot="product-listing-filter-option" />;
 }
