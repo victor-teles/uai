@@ -108,7 +108,7 @@ A checked entry is in the registry. An unchecked entry is not built yet; _queued
 - [x] **Reaction Bar** — Present counts and selected states without hiding accessible labels.
 - [x] **Share Menu** — Combine native sharing, copy-link feedback, and channel actions.
 - [x] **Changelog Entry** — Present a release date, version, categories, and linked changes.
-- [ ] **Code Block** — Show highlighted code with a filename, line highlights, language tabs, a wrap toggle, and copy feedback.
+- [x] **Code Block** — Show highlighted code with a filename, line highlights, language tabs, a wrap toggle, and copy feedback.
 - [ ] **Comment Composer** — Grow with the text, suggest people on "@", and show pending, failed, and retry states for a post.
 - [ ] **Poll** — Collect one vote, then show result bars with percentages and voted and closed states.
 - [ ] **Inline Annotation** — Attach and reopen a discussion from a text selection, with an accessible list of anchors.
