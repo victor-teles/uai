@@ -49,7 +49,7 @@ A checked entry is in the registry. An unchecked entry is not built yet; _queued
 - [ ] **Rating Input** — Rate with stars or a score as a radio group, with hover preview and a read-only mode. _Queued._
 - [ ] **Tag Input** — Add and remove free-form tags inside a field, rejecting duplicates with a message. _Queued._
 - [x] **Password Field** — Combine reveal, a requirement checklist, strength, and a caps-lock warning in one field.
-- [ ] **Code Field** — Enter a one-time code across cells with paste, autofill, and an invalid shake.
+- [x] **Code Field** — Enter a one-time code across cells with paste, autofill, and an invalid shake.
 - [ ] **Choice Cards** — Select one or several options shown as cards with descriptions, badges, and disabled reasons.
 - [ ] **Inline Edit** — Edit a value in place with save, cancel, pending, and error recovery.
 - [ ] **Secret Field** — Reveal, copy, and rotate a key with masked display, show-once creation, and last-used metadata.

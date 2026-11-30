@@ -23,6 +23,7 @@ export type RegistryItemId =
   | "form-field"
   | "password-field"
   | "search-field"
+  | "code-field"
   | "filter-bar"
   | "file-upload"
   | "date-range-picker"

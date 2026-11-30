@@ -1,3 +1,4 @@
+import { CodeFieldPreview } from "@/components/registry/forms/code-field-preview";
 import { DateRangePickerPreview } from "@/components/registry/forms/date-range-picker-preview";
 import { FileUploadPreview } from "@/components/registry/forms/file-upload-preview";
 import { FilterBarPreview } from "@/components/registry/forms/filter-bar-preview";
@@ -14,6 +15,7 @@ export function FormsCompositionFixture() {
       <FormFieldPreview />
       <PasswordFieldPreview />
       <SearchFieldPreview />
+      <CodeFieldPreview />
       <FilterBarPreview />
       <FileUploadPreview />
       <DateRangePickerPreview />
