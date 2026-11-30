@@ -265,7 +265,11 @@ export function FileAnalysisFileList({ className, ...props }: ComponentProps<"ul
 export function FileAnalysisFile(props: Omit<AttachmentProps, "variant">) {
   const { variant } = useAnalysis("FileAnalysisFile");
   return (
-    <li data-slot="file-analysis-file" className="min-w-0 max-w-full">
+    <li
+      data-slot="file-analysis-file"
+      // A failed file's message wraps to two lines; the grid keeps a row of cards equally tall.
+      className={cn("min-w-0 max-w-full", variant === "stacked" && "grid")}
+    >
       <Attachment {...props} variant={attachmentVariants[variant]} />
     </li>
   );

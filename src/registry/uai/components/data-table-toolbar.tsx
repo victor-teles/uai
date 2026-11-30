@@ -64,16 +64,25 @@ const controlVariants = cva(
   },
 );
 
-const dataTableToolbarVariants = cva("flex min-w-0 text-[13px]/[18px] text-foreground", {
-  variants: {
-    variant: {
-      toolbar: "flex-row flex-wrap items-center gap-2 rounded-[14px] border bg-card p-2",
-      stacked:
-        "flex-col flex-nowrap items-stretch gap-2 rounded-[14px] border-0 bg-background p-2.5 inset-ring-1 inset-ring-border",
-      compact: "flex-row flex-wrap items-center gap-1.5 rounded-xl border bg-card p-1.5",
+// While the bulk bar is open it covers the filter row in place, so selecting never changes the
+// toolbar's height. The covered controls turn invisible (out of the tab order) once the bar has
+// faded in, and come back at once when it starts to leave.
+const coveredControls =
+  "[&:has(>[data-slot=data-table-toolbar-bulk-actions][data-state=open])>:not([data-slot=data-table-toolbar-bulk-actions]):not([role=status])]:invisible [&:has(>[data-slot=data-table-toolbar-bulk-actions][data-state=open])>:not([data-slot=data-table-toolbar-bulk-actions]):not([role=status])]:[transition:visibility_0s_220ms] motion-reduce:[&:has(>[data-slot=data-table-toolbar-bulk-actions][data-state=open])>:not([data-slot=data-table-toolbar-bulk-actions]):not([role=status])]:[transition:none]";
+
+const dataTableToolbarVariants = cva(
+  cn("relative flex min-w-0 text-[13px]/[18px] text-foreground", coveredControls),
+  {
+    variants: {
+      variant: {
+        toolbar: "flex-row flex-wrap items-center gap-2 rounded-[14px] border bg-card p-2",
+        stacked:
+          "flex-col flex-nowrap items-stretch gap-2 rounded-[14px] border-0 bg-background p-2.5 inset-ring-1 inset-ring-border",
+        compact: "flex-row flex-wrap items-center gap-1.5 rounded-xl border bg-card p-1.5",
+      },
     },
   },
-});
+);
 
 export function DataTableToolbar({
   variant = "toolbar",
@@ -370,10 +379,18 @@ export function DataTableToolbarBulkActions({
       aria-hidden={visible ? undefined : true}
       inert={!visible}
       className={cn(
-        "flex min-w-0 flex-wrap items-center gap-1.5 rounded-full bg-primary/12 inset-ring-1 inset-ring-primary/22",
+        // Laid over the filter row (radius concentric with the toolbar) so it never moves the
+        // table below. The tint is mixed into the toolbar's surface to stay opaque.
+        "absolute z-1 flex min-w-0 flex-wrap content-center items-center gap-1.5 inset-ring-1 inset-ring-primary/22",
         "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-top-1 data-[state=closed]:duration-150 data-[state=closed]:ease-out data-[state=closed]:fill-mode-forwards motion-reduce:animate-none",
-        context.variant === "stacked" ? "basis-auto" : "basis-full",
-        context.variant === "compact" ? "py-0.75 pr-0.75 pl-2.5" : "py-1 pr-1 pl-3",
+        {
+          toolbar:
+            "inset-1 rounded-[10px] bg-[color-mix(in_oklab,var(--primary)_12%,var(--card))] py-1 pr-1 pl-3",
+          stacked:
+            "inset-1.5 rounded-lg bg-[color-mix(in_oklab,var(--primary)_12%,var(--background))] py-1 pr-1 pl-3",
+          compact:
+            "inset-[3px] rounded-[9px] bg-[color-mix(in_oklab,var(--primary)_12%,var(--card))] py-0.75 pr-0.75 pl-2.5",
+        }[context.variant],
         className,
       )}
       {...props}

@@ -82,6 +82,11 @@ const EASE_POP = "cubic-bezier(0.16, 1, 0.3, 1)";
 const EASE_OUT_QUINT = "cubic-bezier(0.23, 1, 0.32, 1)";
 const isActive = (status: VoiceInputState) =>
   status === "requesting" || status === "recording" || status === "transcribing";
+const ERROR_MESSAGES = {
+  denied: "Microphone blocked. Allow it in your browser's site settings, then try again.",
+  error: "Couldn't transcribe that. Try again.",
+} as const;
+
 const reduceMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
@@ -142,7 +147,7 @@ const voiceInputVariants = cva("min-w-0", {
     variant: {
       inline: "grid gap-2",
       compact: "grid gap-1.5",
-      pill: "inline-grid place-items-center *:[grid-area:1/1]",
+      pill: "inline-grid place-content-center place-items-center *:[grid-area:1/1]",
     },
   },
 });
@@ -183,6 +188,7 @@ export function VoiceInput({
     if (before === status) return;
     if (status === "recording") setMessage("Recording");
     else if (status === "transcribing") setMessage("Transcribing");
+    else if (status === "denied" || status === "error") setMessage(ERROR_MESSAGES[status]);
     else if (status === "idle" && cancelled.current) setMessage("Dictation cancelled");
     if (status === "idle" || status === "denied" || status === "error") {
       cancelled.current = false;
@@ -766,15 +772,15 @@ export function VoiceInputError({ className, ...props }: ComponentProps<"div">) 
       data-slot="voice-input-error"
       className={cn(
         "flex items-start gap-2 px-1 text-xs/4 text-destructive-ink animate-in fade-in-0 duration-180 motion-reduce:animate-none",
+        // The pill root stacks its parts in one cell; the error takes its own row under the mic.
+        context.variant === "pill" && "mt-2 [grid-area:2/1]!",
         className,
       )}
       {...props}
     >
       <TriangleAlert aria-hidden="true" strokeWidth={1.75} className="mt-px size-3.5 flex-none" />
       <span id={`${context.id}-error`} className="min-w-0 flex-1">
-        {denied
-          ? "Microphone blocked. Allow it in your browser's site settings, then try again."
-          : "Couldn't transcribe that. Try again."}
+        {ERROR_MESSAGES[context.status]}
       </span>
       {!denied && context.onRetry ? (
         <Button

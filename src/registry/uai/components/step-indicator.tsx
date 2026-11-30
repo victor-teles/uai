@@ -89,12 +89,13 @@ export function StepIndicatorStep({
       {optional ? " · Optional" : ""}
     </span>
   );
+  // The compact pill holds one line: the title truncates and a description stays for screen readers only.
   if (variant === "compact")
     return (
       <li
         data-slot="step-indicator-step"
         className={cn(
-          "relative inline-flex h-7 min-w-0 items-center gap-1.5 rounded-full pr-3 pl-2.5 text-[12.5px] transition-[background-color,color] duration-120 ease-[ease-out] motion-reduce:transition-none",
+          "relative inline-flex h-7 min-w-0 items-center gap-1.5 rounded-full pr-3 pl-2.5 text-[12.5px] transition-[background-color,color] duration-120 ease-[ease-out] motion-reduce:transition-none [&_[data-slot=step-indicator-description]]:sr-only [&_[data-slot=step-indicator-title]]:truncate",
           active ? "bg-accent" : "bg-transparent",
           muted ? "text-subtle-foreground" : "text-foreground",
           className,
@@ -153,7 +154,7 @@ export function StepIndicatorDescription({ className, ...props }: ComponentProps
   return (
     <p
       data-slot="step-indicator-description"
-      className={cn("m-0 text-xs/4 text-muted-foreground", className)}
+      className={cn("m-0 text-xs/4 text-muted-foreground wrap-anywhere", className)}
       {...props}
     />
   );

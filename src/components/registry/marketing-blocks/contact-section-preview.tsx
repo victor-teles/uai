@@ -9,6 +9,8 @@ import {
   ContactSectionError,
   ContactSectionExpectation,
   ContactSectionExpectations,
+  ContactSectionField,
+  ContactSectionFieldError,
   ContactSectionFields,
   ContactSectionForm,
   ContactSectionHeader,
@@ -24,12 +26,7 @@ import {
   ContactSectionTitle,
   type ContactSectionVariant,
 } from "@/components/uai/contact-section";
-import {
-  FormField,
-  FormFieldInput,
-  FormFieldLabel,
-  FormFieldTextarea,
-} from "@/components/ui/uai/form-field";
+import { FormFieldInput, FormFieldLabel, FormFieldTextarea } from "@/components/ui/uai/form-field";
 import { StatusBannerDescription, StatusBannerTitle } from "@/components/ui/uai/status-banner";
 
 async function send(data: FormData) {
@@ -86,18 +83,21 @@ export function ContactSectionPreview({ variant = "split" }: { variant?: Contact
       </ContactSectionDetails>
       <ContactSectionForm onSend={send} aria-label="Send the team a message">
         <ContactSectionFields>
-          <FormField required>
+          <ContactSectionField required>
             <FormFieldLabel>Name</FormFieldLabel>
             <FormFieldInput name="name" autoComplete="name" />
-          </FormField>
-          <FormField required>
+            <ContactSectionFieldError />
+          </ContactSectionField>
+          <ContactSectionField required>
             <FormFieldLabel>Work email</FormFieldLabel>
             <FormFieldInput name="email" type="email" autoComplete="email" />
-          </FormField>
-          <FormField required>
+            <ContactSectionFieldError />
+          </ContactSectionField>
+          <ContactSectionField required>
             <FormFieldLabel>How can we help?</FormFieldLabel>
             <FormFieldTextarea name="message" rows={4} />
-          </FormField>
+            <ContactSectionFieldError />
+          </ContactSectionField>
           <ContactSectionExpectations aria-label="What happens next">
             <ContactSectionExpectation>
               A support specialist replies by email.

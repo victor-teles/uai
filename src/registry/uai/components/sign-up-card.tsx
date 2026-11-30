@@ -2,7 +2,17 @@
 
 import { cva } from "class-variance-authority";
 import { Check, Circle, Eye, EyeOff, LoaderCircle, MailCheck } from "lucide-react";
-import { type ComponentProps, createContext, useContext, useId, useState } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  type Ref,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -73,6 +83,10 @@ type SignUpCardContextValue = {
   titleId: string;
   errorId: string;
   chrome: SignUpCardChrome;
+  /** Set when a submit attempt found the required consent unchecked. */
+  consentInvalid: boolean;
+  setConsentInvalid: (invalid: boolean) => void;
+  consentMessageId: string;
 };
 
 const SignUpCardContext = createContext<SignUpCardContextValue | null>(null);
@@ -94,11 +108,25 @@ export function SignUpCard({
 }: SignUpCardProps) {
   const titleId = useId();
   const errorId = useId();
+  const consentMessageId = useId();
+  const [consentInvalid, setConsentInvalid] = useState(false);
   const submitting = status === "submitting";
   const chrome = signUpCardChrome(variant);
 
   return (
-    <SignUpCardContext.Provider value={{ status, submitting, variant, titleId, errorId, chrome }}>
+    <SignUpCardContext.Provider
+      value={{
+        status,
+        submitting,
+        variant,
+        titleId,
+        errorId,
+        chrome,
+        consentInvalid,
+        setConsentInvalid,
+        consentMessageId,
+      }}
+    >
       <form
         data-slot="sign-up-card"
         className={cn(signUpCardVariants({ variant }), className)}
@@ -500,17 +528,58 @@ function useSignUpCardConsent(name: string) {
   return context;
 }
 
+function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === "function") ref(value);
+  else if (ref) ref.current = value;
+}
+
 export function SignUpCardConsent({
   children,
   className,
   htmlFor,
+  ref,
   ...props
 }: SignUpCardConsentProps) {
-  useSignUpCard("SignUpCardConsent");
+  const { setConsentInvalid } = useSignUpCard("SignUpCardConsent");
   const controlId = useId();
+  const labelRef = useRef<HTMLLabelElement | null>(null);
+  const setLabel = useCallback(
+    (node: HTMLLabelElement | null) => {
+      labelRef.current = node;
+      assignRef(ref, node);
+    },
+    [ref],
+  );
+
+  // A required Radix checkbox validates through a hidden, aria-hidden input. Catch its
+  // `invalid` event (it does not bubble, so listen while capturing) to show the invalid
+  // state on the visible checkbox and move focus there instead of the hidden input.
+  useEffect(() => {
+    const label = labelRef.current;
+    if (!label) return;
+    const onInvalid = (event: Event) => {
+      const input = event.target;
+      if (!(input instanceof HTMLInputElement) || input.type !== "checkbox") return;
+      event.preventDefault();
+      setConsentInvalid(true);
+      const firstInvalid = input.form
+        ? Array.from(input.form.elements).find(
+            (element) =>
+              element instanceof HTMLInputElement &&
+              element.willValidate &&
+              !element.validity.valid,
+          )
+        : input;
+      if (firstInvalid === input) label.querySelector<HTMLElement>('[role="checkbox"]')?.focus();
+    };
+    label.addEventListener("invalid", onInvalid, true);
+    return () => label.removeEventListener("invalid", onInvalid, true);
+  }, [setConsentInvalid]);
+
   return (
     <SignUpCardConsentContext.Provider value={{ controlId }}>
       <label
+        ref={setLabel}
         htmlFor={htmlFor ?? controlId}
         data-slot="sign-up-card-consent"
         className={cn(
@@ -527,20 +596,65 @@ export function SignUpCardConsent({
 
 export type SignUpCardCheckboxProps = ComponentProps<typeof Checkbox>;
 
-export function SignUpCardCheckbox({ className, disabled, id, ...props }: SignUpCardCheckboxProps) {
-  const { submitting } = useSignUpCard("SignUpCardCheckbox");
+export function SignUpCardCheckbox({
+  className,
+  disabled,
+  id,
+  onCheckedChange,
+  "aria-describedby": ariaDescribedby,
+  "aria-invalid": ariaInvalid,
+  ...props
+}: SignUpCardCheckboxProps) {
+  const { submitting, consentInvalid, setConsentInvalid, consentMessageId } =
+    useSignUpCard("SignUpCardCheckbox");
   const { controlId } = useSignUpCardConsent("SignUpCardCheckbox");
+  const describedBy = [ariaDescribedby, consentInvalid ? consentMessageId : undefined]
+    .filter(Boolean)
+    .join(" ");
   return (
     <Checkbox
       data-slot="sign-up-card-checkbox"
       className={cn(
-        "mt-px size-3.5 shrink-0 rounded-[4px] border-subtle-foreground data-[state=checked]:border-primary data-checked:border-primary shadow-none focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:size-3",
+        "mt-px size-3.5 shrink-0 rounded-[4px] border-subtle-foreground data-[state=checked]:border-primary data-checked:border-primary shadow-none transition-[background-color,border-color] duration-120 ease-out focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:bg-destructive/12 aria-invalid:focus-visible:outline-destructive motion-reduce:transition-none [&_svg]:size-3",
         className,
       )}
       {...props}
       id={id ?? controlId}
       disabled={disabled || submitting}
+      aria-describedby={describedBy || undefined}
+      aria-invalid={ariaInvalid ?? (consentInvalid || undefined)}
+      onCheckedChange={(checked) => {
+        if (checked === true) setConsentInvalid(false);
+        onCheckedChange?.(checked);
+      }}
     />
+  );
+}
+
+export type SignUpCardConsentMessageProps = ComponentProps<"p">;
+
+/** Explains a required consent left unchecked. Renders only after a submit attempt finds it unchecked. */
+export function SignUpCardConsentMessage({
+  children,
+  className,
+  id,
+  ...props
+}: SignUpCardConsentMessageProps) {
+  const { consentInvalid, consentMessageId } = useSignUpCard("SignUpCardConsentMessage");
+  if (!consentInvalid) return null;
+  return (
+    <p
+      id={id ?? consentMessageId}
+      data-slot="sign-up-card-consent-message"
+      className={cn(
+        "-mt-1 ps-5.5 text-[11.5px] leading-4 text-destructive-ink wrap-anywhere animate-in fade-in-0 duration-200 ease-out-quint motion-reduce:animate-none",
+        className,
+      )}
+      role="alert"
+      {...props}
+    >
+      {children}
+    </p>
   );
 }
 

@@ -107,3 +107,24 @@ test("throws outside the root and ships every variant", () => {
     view.unmount();
   }
 });
+
+test("sizes only the QR image to the tile, never the status icon", () => {
+  for (const variant of PIX_PAYMENT_VARIANTS) {
+    for (const status of ["expired", "paid"] as const) {
+      const view = render(<Fixture variant={variant} status={status} />);
+      const figure = view.container.querySelector('[data-slot="pix-payment-qr-code"]');
+      const icon = figure?.querySelector("figcaption svg");
+      expect(icon?.getAttribute("class")).toContain("size-7");
+      // A `[&_svg]:size-full` rule on the figure or any wrapper above the caption would override it.
+      for (
+        let node = icon?.parentElement;
+        node && node !== figure?.parentElement;
+        node = node.parentElement
+      ) {
+        expect(node.className).not.toContain("[&_svg]:size-full");
+      }
+      expect(figure?.querySelector(":scope > div")?.className).toContain("[&_img]:size-full");
+      view.unmount();
+    }
+  }
+});

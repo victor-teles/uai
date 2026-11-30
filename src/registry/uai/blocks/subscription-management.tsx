@@ -6,8 +6,13 @@ import {
   type CSSProperties,
   createContext,
   type ReactNode,
+  type RefObject,
+  useCallback,
   useContext,
+  useEffect,
   useId,
+  useLayoutEffect,
+  useRef,
   useState,
 } from "react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   ConfirmationDialog,
+  ConfirmationDialogContent,
   type ConfirmationDialogProps,
   type ConfirmationDialogVariant,
 } from "@/components/ui/uai/confirmation-dialog";
@@ -354,11 +360,27 @@ export function SubscriptionManagementMeter({
   );
 }
 
+/** Where a plan change is: chosen, waiting for confirmation, saving, or settled. */
+export type SubscriptionManagementPlanChangeStatus =
+  | "idle"
+  | "confirming"
+  | "pending"
+  | "success"
+  | "error";
+
 type PlansContext = {
   name: string;
   current: string;
   selected: string;
   select: (plan: string) => void;
+  status: SubscriptionManagementPlanChangeStatus;
+  /** Opens the confirmation when one is composed, else applies the change. */
+  request: () => void;
+  apply: () => void;
+  dismiss: () => void;
+  registerConfirm: () => () => void;
+  formRef: RefObject<HTMLFormElement | null>;
+  submitRef: RefObject<HTMLButtonElement | null>;
 };
 const PlansContext = createContext<PlansContext | null>(null);
 function usePlans(part: string) {
@@ -368,22 +390,31 @@ function usePlans(part: string) {
 }
 
 export type SubscriptionManagementPlansProps = Omit<ComponentProps<"form">, "onSubmit"> & {
-  /** The plan the account is on now. */
+  /** The plan the account is on now. The selection returns to it when it changes. */
   currentPlan: string;
   /** Billing period shared with PricingToggleList and PricingTogglePrice children. */
   period?: string;
   defaultPeriod?: string;
   onPeriodChange?: (period: string) => void;
-  /** Called with the chosen plan and billing period when the change is submitted. */
-  onPlanChange?: (plan: string, period: string) => void;
+  /** Called with the chosen plan, before it is confirmed, so the confirmation can name it. */
+  onSelectedPlanChange?: (plan: string) => void;
+  /**
+   * Called with the chosen plan and billing period once the change is confirmed. Return a promise
+   * to hold the pending state until it settles; a rejection shows the error message.
+   */
+  onPlanChange?: (plan: string, period: string) => void | Promise<void>;
 };
 
-/** The change-plan form. Compose PricingToggle parts, plan options, and the submit button. */
+/**
+ * The change-plan form. Compose PricingToggle parts, plan options, the submit button, a
+ * SubscriptionManagementPlanConfirm dialog, and a SubscriptionManagementPlanStatus message.
+ */
 export function SubscriptionManagementPlans({
   currentPlan,
   period,
   defaultPeriod = "",
   onPeriodChange,
+  onSelectedPlanChange,
   onPlanChange,
   children,
   className,
@@ -392,17 +423,79 @@ export function SubscriptionManagementPlans({
   const { variant } = useManagement("SubscriptionManagementPlans");
   const name = useId();
   const [selected, setSelected] = useState(currentPlan);
+  const [syncedPlan, setSyncedPlan] = useState(currentPlan);
+  const [status, setStatus] = useState<SubscriptionManagementPlanChangeStatus>("idle");
+  const [confirms, setConfirms] = useState(0);
   const [internalPeriod, setInternalPeriod] = useState(defaultPeriod);
+  const formRef = useRef<HTMLFormElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
   const currentPeriod = period ?? internalPeriod;
+  const registerConfirm = useCallback(() => {
+    setConfirms((count) => count + 1);
+    return () => setConfirms((count) => count - 1);
+  }, []);
+  if (syncedPlan !== currentPlan) {
+    setSyncedPlan(currentPlan);
+    setSelected(currentPlan);
+  }
+
+  const apply = async () => {
+    setStatus("pending");
+    try {
+      await onPlanChange?.(selected, currentPeriod);
+      setStatus("success");
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  // After a change lands, the submit button disables (the choice is now the current plan), so
+  // focus moves to the checked plan rather than falling to the page.
+  useEffect(() => {
+    if (status !== "success") return;
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== submitRef.current) return;
+    formRef.current
+      ?.querySelector<HTMLElement>(
+        "[data-slot=subscription-management-plan-options] [role=radio][aria-checked=true]",
+      )
+      ?.focus();
+  }, [status]);
+
+  const context: PlansContext = {
+    name,
+    current: currentPlan,
+    selected,
+    select: (plan) => {
+      setSelected(plan);
+      setStatus("idle");
+      onSelectedPlanChange?.(plan);
+    },
+    status,
+    request: () => {
+      if (status === "pending" || selected === currentPlan) return;
+      if (confirms > 0) setStatus("confirming");
+      else void apply();
+    },
+    apply: () => void apply(),
+    dismiss: () => setStatus((value) => (value === "confirming" ? "idle" : value)),
+    registerConfirm,
+    formRef,
+    submitRef,
+  };
+
   return (
-    <PlansContext.Provider value={{ name, current: currentPlan, selected, select: setSelected }}>
+    <PlansContext.Provider value={context}>
       <form
         data-slot="subscription-management-plans"
+        data-status={status}
+        aria-busy={status === "pending" || undefined}
         className={cn("min-w-0", className)}
         {...props}
+        ref={formRef}
         onSubmit={(event) => {
           event.preventDefault();
-          onPlanChange?.(selected, currentPeriod);
+          context.request();
         }}
       >
         <PricingToggle
@@ -518,36 +611,152 @@ export function SubscriptionManagementPlanDetail({ className, ...props }: Compon
   );
 }
 
-export type SubscriptionManagementPlanSubmitProps = ComponentProps<"button">;
+const primaryButtonClass =
+  "rounded-full border-0 px-3.5 py-0 text-[13px] transition-[background-color,filter,scale] duration-[120ms,120ms,140ms] ease-[ease-out,ease-out,cubic-bezier(0.23,1,0.32,1)] focus-visible:ring-0 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring has-[>svg]:px-3.5 enabled:hover:brightness-108 enabled:active:scale-[0.97] disabled:pointer-events-auto disabled:opacity-100 motion-reduce:transition-none motion-reduce:enabled:active:scale-100";
+
+export type SubscriptionManagementPlanSubmitProps = ComponentProps<"button"> & {
+  /** Label while the change is saving. The button keeps focus and ignores presses meanwhile. */
+  pendingLabel?: ReactNode;
+};
 
 /** Submits the plan change. Disabled until a different plan is selected. */
 export function SubscriptionManagementPlanSubmit({
   children = "Change plan",
+  pendingLabel = "Changing plan…",
   disabled,
   className,
   ...props
 }: SubscriptionManagementPlanSubmitProps) {
   const plans = usePlans("SubscriptionManagementPlanSubmit");
   const { variant } = useManagement("SubscriptionManagementPlanSubmit");
-  const blocked = disabled || plans.selected === plans.current;
+  const pending = plans.status === "pending";
+  const blocked = !pending && (disabled || plans.selected === plans.current);
   return (
     <Button
       data-slot="subscription-management-plan-submit"
       variant="default"
       className={cn(
-        "justify-self-start rounded-full border-0 px-3.5 py-0 text-[13px] transition-[background-color,filter,scale] duration-[120ms,120ms,140ms] ease-[ease-out,ease-out,cubic-bezier(0.23,1,0.32,1)] focus-visible:ring-0 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring has-[>svg]:px-3.5 enabled:hover:brightness-108 enabled:active:scale-[0.97] disabled:pointer-events-auto disabled:opacity-100 motion-reduce:transition-none motion-reduce:enabled:active:scale-100",
+        "justify-self-start",
+        primaryButtonClass,
         variant === "compact" ? "h-7" : "h-8",
         blocked
           ? "cursor-not-allowed bg-secondary text-subtle-foreground hover:bg-secondary"
           : "cursor-pointer bg-primary text-primary-foreground hover:bg-primary",
+        pending && "cursor-progress active:scale-100",
         className,
       )}
       {...props}
+      ref={plans.submitRef}
       type="submit"
       disabled={blocked}
+      aria-disabled={pending || undefined}
+      data-pending={pending || undefined}
+    >
+      {pending ? pendingLabel : children}
+    </Button>
+  );
+}
+
+export type SubscriptionManagementPlanConfirmProps = Omit<
+  ComponentProps<typeof ConfirmationDialogContent>,
+  "onCloseAutoFocus"
+>;
+
+/**
+ * Confirms a plan change before it applies. Compose ConfirmationDialog title, description, impact,
+ * actions, and cancel parts inside, with SubscriptionManagementPlanConfirmAction as the confirm.
+ * Name the price consequence in the description. Focus returns to the submit button on close.
+ */
+export function SubscriptionManagementPlanConfirm(props: SubscriptionManagementPlanConfirmProps) {
+  const plans = usePlans("SubscriptionManagementPlanConfirm");
+  const { variant } = useManagement("SubscriptionManagementPlanConfirm");
+  const { registerConfirm } = plans;
+  useLayoutEffect(registerConfirm, [registerConfirm]);
+  return (
+    <ConfirmationDialog
+      variant={dialogVariants[variant]}
+      open={plans.status === "confirming"}
+      onOpenChange={(open) => {
+        if (!open) plans.dismiss();
+      }}
+    >
+      <ConfirmationDialogContent
+        data-slot="subscription-management-plan-confirm"
+        {...props}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          plans.submitRef.current?.focus();
+        }}
+      />
+    </ConfirmationDialog>
+  );
+}
+
+/** The confirm button inside SubscriptionManagementPlanConfirm. Applies the change. */
+export function SubscriptionManagementPlanConfirmAction({
+  children = "Change plan",
+  onClick,
+  className,
+  ...props
+}: ComponentProps<"button">) {
+  const plans = usePlans("SubscriptionManagementPlanConfirmAction");
+  const { variant } = useManagement("SubscriptionManagementPlanConfirmAction");
+  return (
+    <Button
+      variant="default"
+      data-slot="subscription-management-plan-confirm-action"
+      className={cn(
+        primaryButtonClass,
+        "cursor-pointer bg-primary text-primary-foreground hover:bg-primary",
+        variant === "compact" ? "h-7 px-3 text-[12.5px]" : "h-8",
+        className,
+      )}
+      {...props}
+      type="button"
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) plans.apply();
+      }}
     >
       {children}
     </Button>
+  );
+}
+
+export type SubscriptionManagementPlanStatusProps = ComponentProps<"p"> & {
+  /** Shown when the change fails. The children are shown when it succeeds. */
+  errorMessage?: ReactNode;
+};
+
+/**
+ * A polite live region for the result of a plan change. It stays mounted so the message is
+ * announced; the children show after a change lands, `errorMessage` after one fails.
+ */
+export function SubscriptionManagementPlanStatus({
+  children,
+  errorMessage = "Your plan did not change. Try again.",
+  className,
+  ...props
+}: SubscriptionManagementPlanStatusProps) {
+  const plans = usePlans("SubscriptionManagementPlanStatus");
+  const message =
+    plans.status === "success" ? children : plans.status === "error" ? errorMessage : null;
+  return (
+    <p
+      role="status"
+      data-slot="subscription-management-plan-status"
+      data-status={
+        plans.status === "success" || plans.status === "error" ? plans.status : undefined
+      }
+      className={cn(
+        "m-0 text-[12.5px]/[18px] text-pretty empty:sr-only",
+        plans.status === "error" ? "text-destructive-ink" : "text-success-ink",
+        className,
+      )}
+      {...props}
+    >
+      {message}
+    </p>
   );
 }
 

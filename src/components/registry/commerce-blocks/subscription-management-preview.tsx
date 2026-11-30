@@ -12,10 +12,13 @@ import {
   SubscriptionManagementPanel,
   SubscriptionManagementPayment,
   SubscriptionManagementPeriod,
+  SubscriptionManagementPlanConfirm,
+  SubscriptionManagementPlanConfirmAction,
   SubscriptionManagementPlanDetail,
   SubscriptionManagementPlanName,
   SubscriptionManagementPlanOption,
   SubscriptionManagementPlanOptions,
+  SubscriptionManagementPlanStatus,
   SubscriptionManagementPlanSubmit,
   SubscriptionManagementPlans,
   SubscriptionManagementPrice,
@@ -59,8 +62,10 @@ export function SubscriptionManagementPreview({
   variant?: SubscriptionManagementVariant;
 }) {
   const [current, setCurrent] = useState("studio");
+  const [selected, setSelected] = useState("studio");
   const [canceled, setCanceled] = useState(false);
   const plan = plans.find((item) => item.id === current) ?? plans[1];
+  const next = plans.find((item) => item.id === selected) ?? plan;
   return (
     <SubscriptionManagement variant={variant}>
       <SubscriptionManagementHeader>
@@ -90,10 +95,13 @@ export function SubscriptionManagementPreview({
         </SubscriptionManagementPanel>
         <SubscriptionManagementPanel title="Change plan">
           <SubscriptionManagementPlans
-            key={current}
             currentPlan={current}
             defaultPeriod="monthly"
-            onPlanChange={(next) => setCurrent(next)}
+            onSelectedPlanChange={setSelected}
+            onPlanChange={async (id) => {
+              await new Promise((resolve) => setTimeout(resolve, 900));
+              setCurrent(id);
+            }}
           >
             <PricingToggleList aria-label="Billing period">
               <PricingToggleOption value="monthly">Monthly</PricingToggleOption>
@@ -118,6 +126,34 @@ export function SubscriptionManagementPreview({
               ))}
             </SubscriptionManagementPlanOptions>
             <SubscriptionManagementPlanSubmit />
+            <SubscriptionManagementPlanStatus>
+              You're on the {plan?.name} plan. The new price starts with the Nov 1, 2026 invoice.
+            </SubscriptionManagementPlanStatus>
+            <SubscriptionManagementPlanConfirm>
+              <ConfirmationDialogTitle>Switch to the {next?.name} plan?</ConfirmationDialogTitle>
+              <ConfirmationDialogDescription>
+                <p style={{ margin: 0 }}>
+                  <PricingTogglePrice period="monthly">
+                    Your price goes from ${plan?.monthly} to ${next?.monthly} per month,
+                  </PricingTogglePrice>
+                  <PricingTogglePrice period="yearly">
+                    Your price goes from ${plan?.yearly} to ${next?.yearly} per month, billed
+                    yearly,
+                  </PricingTogglePrice>{" "}
+                  starting with the Nov 1, 2026 invoice.
+                </p>
+                <ConfirmationDialogImpact>
+                  <li>{next?.seats}</li>
+                  <li>8 seats and 64 GB in use today</li>
+                </ConfirmationDialogImpact>
+              </ConfirmationDialogDescription>
+              <ConfirmationDialogActions>
+                <ConfirmationDialogCancel>Keep {plan?.name}</ConfirmationDialogCancel>
+                <SubscriptionManagementPlanConfirmAction>
+                  Switch to {next?.name}
+                </SubscriptionManagementPlanConfirmAction>
+              </ConfirmationDialogActions>
+            </SubscriptionManagementPlanConfirm>
           </SubscriptionManagementPlans>
         </SubscriptionManagementPanel>
       </SubscriptionManagementColumn>

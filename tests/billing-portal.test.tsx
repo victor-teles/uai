@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { BillingPortalPreview } from "@/components/registry/app-blocks/billing-portal-preview";
 import {
   ConfirmationDialogActions,
   ConfirmationDialogCancel,
@@ -154,4 +155,32 @@ test("maps variants and guards regions outside the portal", () => {
       </BillingPortal>,
     ),
   ).toThrow("BillingPortalSectionTitle must be used within BillingPortalSection");
+});
+
+test("preview: Update card opens a card form and keeps the warning until the update succeeds", async () => {
+  const user = userEvent.setup();
+  render(<BillingPortalPreview />);
+  // The first "Update card" is the failed-payment banner action.
+  const [bannerAction] = screen.getAllByRole("button", { name: "Update card" });
+  if (!bannerAction) throw new Error("missing Update card action");
+  await user.click(bannerAction);
+  const number = screen.getByLabelText(/Card number/);
+  expect(document.activeElement).toBe(number);
+  expect(screen.getByRole("alert").textContent).toContain("Your September payment failed");
+  await user.click(screen.getByRole("button", { name: "Save card" }));
+  expect(number.getAttribute("aria-invalid")).toBe("true");
+  expect(screen.getByText("Enter the full card number.")).toBeTruthy();
+  expect(document.activeElement).toBe(number);
+  await user.type(number, "4242424242424242");
+  await user.type(screen.getByLabelText(/Expires/), "11 / 29");
+  await user.click(screen.getByRole("button", { name: "Save card" }));
+  expect(screen.getByRole("alert").textContent).toContain("Your September payment failed");
+  await waitFor(
+    () => expect(screen.getByText("Card updated").closest('[role="status"]')).toBeTruthy(),
+    {
+      timeout: 3000,
+    },
+  );
+  expect(screen.queryByText("Your September payment failed")).toBeNull();
+  expect(screen.getByText(/Visa ending 4242/)).toBeTruthy();
 });

@@ -35,7 +35,7 @@ const filterVariants: Record<AuditLogViewerVariant, FilterBarVariant> = {
 };
 const rangeVariants: Record<AuditLogViewerVariant, DateRangePickerVariant> = {
   sidebar: "compact",
-  stacked: "split",
+  stacked: "compact",
   compact: "compact",
 };
 const logVariants: Record<AuditLogViewerVariant, AuditLogVariant> = {
@@ -210,9 +210,24 @@ export function AuditLogViewerFilters({
 }
 
 /** Event date range. Compose Date Range Picker parts inside it. */
-export function AuditLogViewerDateRange(props: Omit<DateRangePickerProps, "variant">) {
+export function AuditLogViewerDateRange({
+  className,
+  ...props
+}: Omit<DateRangePickerProps, "variant">) {
   const context = useViewer("AuditLogViewerDateRange");
-  return <DateRangePicker {...props} variant={rangeVariants[context.variant]} />;
+  return (
+    <DateRangePicker
+      className={cn(
+        // Stacked sits inside the toolbar row, so the range drops its card chrome and lays
+        // presets and labelled inputs out inline beside the other filters.
+        context.variant === "stacked" &&
+          "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-none border-0 bg-transparent p-0 [&_[data-slot=date-range-picker-input-label]]:flex [&_[data-slot=date-range-picker-input-label]]:flex-[0_1_auto] [&_[data-slot=date-range-picker-input-label]]:items-center [&_[data-slot=date-range-picker-input-label]]:gap-2 [&_[data-slot=date-range-picker-input]]:w-[136px] [&_[data-slot=date-range-picker-inputs]]:items-center [&_[data-slot=date-range-picker-inputs]]:gap-x-3",
+        className,
+      )}
+      {...props}
+      variant={rangeVariants[context.variant]}
+    />
+  );
 }
 
 export function AuditLogViewerMain({ className, ...props }: ComponentProps<"div">) {

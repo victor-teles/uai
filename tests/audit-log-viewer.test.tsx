@@ -118,12 +118,17 @@ test("expands event details from the keyboard and exposes export and status", as
 test("maps each layout variant onto the composed components and guards its parts", () => {
   const logs = { sidebar: "card", stacked: "timeline", compact: "compact" } as const;
   const filters = { sidebar: "panel", stacked: "toolbar", compact: "compact" } as const;
+  const ranges = { sidebar: "compact", stacked: "compact", compact: "compact" } as const;
   for (const variant of AUDIT_LOG_VIEWER_VARIANTS) {
     const view = render(<Fixture variant={variant} />);
     expect(view.container.firstElementChild?.getAttribute("data-variant")).toBe(variant);
     expect(screen.getByRole("group", { name: "Audit filters" }).getAttribute("data-variant")).toBe(
       filters[variant],
     );
+    const range = view.container.querySelector('[data-slot="date-range-picker"]');
+    expect(range?.getAttribute("data-variant")).toBe(ranges[variant]);
+    // Stacked places the range inline in the toolbar row: no nested card chrome.
+    expect(range?.classList.contains("border-0")).toBe(variant === "stacked");
     expect(screen.getByRole("region", { name: "Events" }).getAttribute("data-variant")).toBe(
       logs[variant],
     );

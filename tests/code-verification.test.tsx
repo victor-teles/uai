@@ -109,6 +109,18 @@ test("shows invalid and expired errors, clears the code, and refocuses the first
   await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Code expired"));
 });
 
+test("an expired code makes resend available at once", async () => {
+  const user = userEvent.setup();
+  render(<Fixture resendAfter={30} onVerify={async () => "expired" as const} />);
+  const resend = screen.getByRole("button", { name: /Resend code/ }) as HTMLButtonElement;
+  expect(resend.disabled).toBe(true);
+  await user.click(box(0));
+  await user.paste("1111");
+  await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Code expired"));
+  expect(resend.disabled).toBe(false);
+  expect(resend.textContent).not.toContain(" in ");
+});
+
 test("submitting an incomplete code focuses the next empty box", async () => {
   const user = userEvent.setup();
   const onVerify = mock(async () => "success" as const);

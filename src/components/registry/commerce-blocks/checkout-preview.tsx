@@ -7,6 +7,7 @@ import {
   CheckoutConfirmationTitle,
   CheckoutDescription,
   CheckoutError,
+  CheckoutField,
   CheckoutFieldRow,
   CheckoutHeader,
   CheckoutMain,
@@ -27,7 +28,7 @@ import {
   CheckoutTitle,
   type CheckoutVariant,
 } from "@/components/uai/checkout";
-import { FormField, FormFieldInput, FormFieldLabel } from "@/components/ui/uai/form-field";
+import { FormFieldError, FormFieldInput, FormFieldLabel } from "@/components/ui/uai/form-field";
 import {
   PriceSummaryHeader,
   PriceSummaryItem,
@@ -63,11 +64,16 @@ function PaymentPlaceholder({ label, value }: { label: string; value: string }) 
 export function CheckoutPreview({ variant = "split" }: { variant?: CheckoutVariant }) {
   const [entries, setEntries] = useState<Record<string, string>>({});
   const [attempts, setAttempts] = useState(0);
-  const field = (name: string, label: string, type = "text", autoComplete?: string) => (
-    <FormField required variant={variant === "compact" ? "compact" : "outlined"}>
+  const field = (name: string, label: string, error: string, autoComplete?: string) => (
+    <CheckoutField required>
       <FormFieldLabel>{label}</FormFieldLabel>
-      <FormFieldInput name={name} type={type} autoComplete={autoComplete} />
-    </FormField>
+      <FormFieldInput
+        name={name}
+        type={name === "email" ? "email" : "text"}
+        autoComplete={autoComplete}
+      />
+      <FormFieldError>{error}</FormFieldError>
+    </CheckoutField>
   );
   return (
     <Checkout
@@ -104,7 +110,7 @@ export function CheckoutPreview({ variant = "split" }: { variant?: CheckoutVaria
           </CheckoutSectionHeader>
           <CheckoutSectionSummary>{entries.email}</CheckoutSectionSummary>
           <CheckoutSectionForm>
-            {field("email", "Email", "email", "email")}
+            {field("email", "Email", "Enter an email address, like rosa@example.com.", "email")}
             <CheckoutSectionContinue>Continue to delivery</CheckoutSectionContinue>
           </CheckoutSectionForm>
         </CheckoutSection>
@@ -117,11 +123,11 @@ export function CheckoutPreview({ variant = "split" }: { variant?: CheckoutVaria
             {entries.name}, {entries.address}, {entries.postal}
           </CheckoutSectionSummary>
           <CheckoutSectionForm>
-            {field("name", "Full name", "text", "name")}
-            {field("address", "Street address", "text", "street-address")}
+            {field("name", "Full name", "Enter the name for the delivery.", "name")}
+            {field("address", "Street address", "Enter a street and number.", "street-address")}
             <CheckoutFieldRow>
-              {field("city", "City", "text", "address-level2")}
-              {field("postal", "Postal code", "text", "postal-code")}
+              {field("city", "City", "Enter a city.", "address-level2")}
+              {field("postal", "Postal code", "Enter a postal code.", "postal-code")}
             </CheckoutFieldRow>
             <CheckoutSectionContinue>Continue to payment</CheckoutSectionContinue>
           </CheckoutSectionForm>

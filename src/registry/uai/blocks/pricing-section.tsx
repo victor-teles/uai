@@ -76,7 +76,10 @@ export function PricingSectionHeader({ className, ...props }: ComponentProps<"he
   return (
     <header
       data-slot="pricing-section-header"
-      className={cn("mx-auto grid max-w-[600px] justify-items-center gap-3 text-center", className)}
+      className={cn(
+        "mx-auto grid max-w-[600px] justify-items-center gap-3 text-center *:data-[slot=pricing-toggle-list]:justify-self-center",
+        className,
+      )}
       {...props}
     />
   );

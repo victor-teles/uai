@@ -316,7 +316,7 @@ export function ProductListingCount({ className, ...props }: ComponentProps<"p">
   );
 }
 
-export type ProductListingSortProps = Omit<
+type ListingSelectProps = Omit<
   ComponentProps<typeof SelectTrigger>,
   "id" | "size" | "value" | "defaultValue" | "onChange" | "name"
 > & {
@@ -327,9 +327,15 @@ export type ProductListingSortProps = Omit<
   name?: string;
 };
 
-/** A labelled select for sort order. Compose ProductListingSortOption items inside. */
-export function ProductListingSort({
-  label = "Sort by",
+/**
+ * The block's one select: a labelled pill trigger and a Uai floating menu that drops below the
+ * trigger (14px corners, 4px padding, outline, offset shadow, 180ms pop-in from the trigger), so
+ * it never lands on the controls beside it.
+ */
+function ListingSelect({
+  slot,
+  align,
+  label,
   value,
   defaultValue,
   onValueChange,
@@ -337,14 +343,13 @@ export function ProductListingSort({
   className,
   children,
   ...props
-}: ProductListingSortProps) {
-  useListing("ProductListingSort");
+}: ListingSelectProps & { slot: string; align: "start" | "end" }) {
   const [internal, setInternal] = useState(defaultValue);
   const current = value ?? internal;
   const [labels, registerLabel] = useOptionLabels();
   const id = useId();
   return (
-    <div data-slot="product-listing-sort" className="inline-flex items-center gap-2">
+    <div data-slot={slot} className="inline-flex items-center gap-2">
       <Label
         htmlFor={id}
         className="text-[12.5px] leading-[inherit] font-normal text-subtle-foreground select-auto"
@@ -361,7 +366,7 @@ export function ProductListingSort({
         }}
       >
         <SelectTrigger
-          data-slot="product-listing-sort-select"
+          data-slot={`${slot}-select`}
           className={cn(
             "w-auto cursor-pointer gap-1 rounded-full border-0 bg-secondary py-0 pr-2 pl-2.5 text-[12.5px]/[18px] font-medium text-foreground shadow-none data-[size=default]:h-7 dark:bg-secondary [&_svg]:size-3.5",
             "transition-[background-color] duration-120 ease-[ease-out] hover:bg-[color-mix(in_oklab,var(--secondary)_85%,var(--foreground))] motion-reduce:transition-none dark:hover:bg-[color-mix(in_oklab,var(--secondary)_85%,var(--foreground))]",
@@ -373,7 +378,13 @@ export function ProductListingSort({
         >
           <SelectValue>{current === undefined ? undefined : labels[current]}</SelectValue>
         </SelectTrigger>
-        <SelectContent className="min-w-40 rounded-[14px] border-0 bg-popover text-popover-foreground shadow-[0_0_0_1px_var(--border-strong),0_12px_28px_-10px_oklch(0_0_0/0.32),0_2px_6px_-2px_oklch(0_0_0/0.12)] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] data-[state=closed]:zoom-out-96 data-closed:zoom-out-96 data-[state=open]:zoom-in-96 data-open:zoom-in-96 data-[state=open]:[--tw-enter-translate-x:0]! data-open:[--tw-enter-translate-x:0]! data-[state=open]:[--tw-enter-translate-y:0]! data-open:[--tw-enter-translate-y:0]! motion-reduce:data-[state=closed]:animate-none motion-reduce:data-closed:animate-none motion-reduce:data-[state=open]:animate-none motion-reduce:data-open:animate-none">
+        <SelectContent
+          position="popper"
+          side="bottom"
+          align={align}
+          sideOffset={6}
+          className="min-w-40 rounded-[14px] border-0 bg-popover text-popover-foreground shadow-[0_0_0_1px_var(--border-strong),0_12px_28px_-10px_oklch(0_0_0/0.32),0_2px_6px_-2px_oklch(0_0_0/0.12)] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] data-[side=bottom]:translate-y-0 data-[state=closed]:zoom-out-96 data-closed:zoom-out-96 data-[state=open]:zoom-in-96 data-open:zoom-in-96 data-[state=open]:[--tw-enter-translate-x:0]! data-open:[--tw-enter-translate-x:0]! data-[state=open]:[--tw-enter-translate-y:0]! data-open:[--tw-enter-translate-y:0]! motion-reduce:data-[state=closed]:animate-none motion-reduce:data-closed:animate-none motion-reduce:data-[state=open]:animate-none motion-reduce:data-open:animate-none"
+        >
           {children}
         </SelectContent>
       </Select>
@@ -382,17 +393,16 @@ export function ProductListingSort({
   );
 }
 
-/** One sort order inside ProductListingSort. */
-export function ProductListingSortOption({
+function ListingSelectOption({
+  slot,
   className,
   ...props
-}: ComponentProps<typeof SelectItem>) {
-  useListing("ProductListingSortOption");
+}: ComponentProps<typeof SelectItem> & { slot: string }) {
   const collecting = useReportOptionLabel(String(props.value), props.children);
   if (collecting) return null;
   return (
     <SelectItem
-      data-slot="product-listing-sort-option"
+      data-slot={slot}
       className={cn(
         "min-h-8 cursor-pointer rounded-[10px] py-1.5 pr-8 pl-2.5 text-[13px]/[18px] text-foreground focus:bg-accent focus:text-foreground",
         className,
@@ -400,6 +410,37 @@ export function ProductListingSortOption({
       {...props}
     />
   );
+}
+
+export type ProductListingSortProps = ListingSelectProps;
+
+/** A labelled select for sort order. Compose ProductListingSortOption items inside. */
+export function ProductListingSort({ label = "Sort by", ...props }: ProductListingSortProps) {
+  useListing("ProductListingSort");
+  return <ListingSelect {...props} label={label} slot="product-listing-sort" align="end" />;
+}
+
+/** One sort order inside ProductListingSort. */
+export function ProductListingSortOption(props: ComponentProps<typeof SelectItem>) {
+  useListing("ProductListingSortOption");
+  return <ListingSelectOption {...props} slot="product-listing-sort-option" />;
+}
+
+export type ProductListingFilterSelectProps = ListingSelectProps & { label: ReactNode };
+
+/**
+ * A labelled single-choice filter, such as a glaze or a size, with the same pill trigger and
+ * floating menu as the sort control. Compose ProductListingFilterOption items inside.
+ */
+export function ProductListingFilterSelect(props: ProductListingFilterSelectProps) {
+  useListing("ProductListingFilterSelect");
+  return <ListingSelect {...props} slot="product-listing-filter" align="start" />;
+}
+
+/** One choice inside ProductListingFilterSelect. */
+export function ProductListingFilterOption(props: ComponentProps<typeof SelectItem>) {
+  useListing("ProductListingFilterOption");
+  return <ListingSelectOption {...props} slot="product-listing-filter-option" />;
 }
 
 const resultsLayout: Record<ProductListingVariant, string> = {

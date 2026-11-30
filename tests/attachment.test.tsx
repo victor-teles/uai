@@ -88,3 +88,13 @@ test("renders every variant and guards compound children", () => {
     "AttachmentRemove must be used within Attachment",
   );
 });
+
+test("wraps the error to two lines so the recovery step is never cut off", () => {
+  for (const variant of ["row", "card"] as const) {
+    const view = render(<Fixture variant={variant} status="error" />);
+    const error = screen.getByRole("alert");
+    expect(error.className).toContain("line-clamp-2");
+    expect(error.className).not.toContain("truncate");
+    view.unmount();
+  }
+});

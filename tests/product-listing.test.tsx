@@ -9,6 +9,8 @@ import {
   ProductListingCategories,
   ProductListingCategory,
   ProductListingCount,
+  ProductListingFilterOption,
+  ProductListingFilterSelect,
   ProductListingFilters,
   ProductListingMain,
   ProductListingPage,
@@ -108,6 +110,42 @@ test("sorts with a labelled select and resets filters from the keyboard", async 
   screen.getByRole("button", { name: "Reset filters" }).focus();
   await user.keyboard("{Enter}");
   expect(onReset).toHaveBeenCalledTimes(1);
+});
+
+test("a filter select shares the sort control's trigger and floating menu", async () => {
+  const user = userEvent.setup();
+  const onGlaze = mock();
+  render(
+    <ProductListing>
+      <ProductListingFilters>
+        <ProductListingFilterSelect label="Glaze" defaultValue="all" onValueChange={onGlaze}>
+          <ProductListingFilterOption value="all">All glazes</ProductListingFilterOption>
+          <ProductListingFilterOption value="Moss">Moss</ProductListingFilterOption>
+        </ProductListingFilterSelect>
+      </ProductListingFilters>
+      <ProductListingSort defaultValue="featured">
+        <ProductListingSortOption value="featured">Featured</ProductListingSortOption>
+      </ProductListingSort>
+    </ProductListing>,
+  );
+  const glaze = screen.getByLabelText("Glaze");
+  const sort = screen.getByLabelText("Sort by");
+  expect(glaze.dataset.slot).toBe("product-listing-filter-select");
+  expect(glaze.className).toBe(sort.className);
+  expect(glaze.textContent).toBe("All glazes");
+
+  await user.click(glaze);
+  const menu = screen.getByRole("listbox");
+  expect(menu.className).toContain("rounded-[14px]");
+  expect(menu.className).toContain("duration-180");
+  expect(menu.className).toContain("shadow-[0_0_0_1px_var(--border-strong)");
+  expect(menu.getAttribute("data-side")).toBe("bottom");
+  await user.click(screen.getByRole("option", { name: "Moss" }));
+  expect(onGlaze).toHaveBeenCalledWith("Moss");
+  expect(glaze.textContent).toBe("Moss");
+  expect(() => render(<ProductListingFilterSelect label="Glaze" />)).toThrow(
+    "ProductListingFilterSelect must be used within ProductListing",
+  );
 });
 
 test("renders every variant and guards regions", () => {

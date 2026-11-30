@@ -127,3 +127,12 @@ test("renders every variant and guards its parts", () => {
     ),
   ).toThrow("PublicProfileSectionTitle must be used within PublicProfileSection");
 });
+
+test("keeps the banner band above the identity instead of behind it", () => {
+  const { container } = render(<Fixture variant="banner" />);
+  const aside = container.querySelector('[data-slot="public-profile-aside"]');
+  // The band and the top padding share one height, so the identity always starts below the band.
+  expect(aside?.className).toContain("_0_var(--public-profile-band)");
+  expect(aside?.className).toContain("pt-[calc(var(--public-profile-band)+");
+  expect(aside?.className).toContain("[--public-profile-band:");
+});
