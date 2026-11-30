@@ -75,7 +75,7 @@ A checked entry is in the registry. An unchecked entry is not built yet; _queued
 - [x] **Kanban Board** — Support columns, cards, keyboard movement, and empty states.
 - [x] **Calendar View** — Present day, week, and month layouts with event overflow.
 - [x] **Audit Log** — Show actors, actions, resources, timestamps, filters, and event details.
-- [ ] **Data Table** — Render sortable, selectable, expandable rows with a sticky header, pagination, and loading, empty, and error states.
+- [x] **Data Table** — Render sortable, selectable, expandable rows with a sticky header, pagination, and loading, empty, and error states.
 - [ ] **Chart Panel** — Plot a time series with a hover crosshair, legend toggles, a range switch, and period comparison.
 - [ ] **Permission Matrix** — Edit roles against permissions with tri-state cells, inherited values, and row and column bulk toggles.
 - [ ] **Usage Meter** — Show consumption against a plan limit with warning thresholds, overage, a reset date, and an upgrade action.

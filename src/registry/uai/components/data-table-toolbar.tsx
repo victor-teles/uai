@@ -205,7 +205,9 @@ export function DataTableToolbarSearch({
           className={cn(
             controlVariants({ variant: context.variant }),
             "size-5 p-0 has-[>svg]:p-0 [&_svg:not([class*='size-'])]:size-3",
-            "animate-in fade-in-0 zoom-in-75 duration-150 ease-out-quint motion-reduce:animate-none",
+            // Enters with a @starting-style transition, not a keyframe, so typing into the
+            // search never replays an entrance animation (rubric S2).
+            "transition-[background-color,scale,opacity] duration-[120ms,150ms,150ms] ease-[ease-out,cubic-bezier(0.23,1,0.32,1),cubic-bezier(0.23,1,0.32,1)] starting:scale-75 starting:opacity-0",
           )}
         >
           <X size={12} className="size-3" strokeWidth={2} aria-hidden="true" />
