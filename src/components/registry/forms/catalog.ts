@@ -1,6 +1,7 @@
 import {
   CalendarRange,
   CircleAlert,
+  KeyRound,
   ListFilter,
   ListOrdered,
   Save,
@@ -63,6 +64,73 @@ export function FormFieldPreview({ variant = "outlined" }: { variant?: FormField
       "Label, required state, description, error, and count are connected to the native input or textarea.",
       "The root owns the string value; use one input or textarea per field. Validation remains consumer-owned.",
       "Pass inputId on the root to connect external summaries. Mount optional descriptions and errors only when relevant.",
+    ],
+  },
+  {
+    id: "password-field",
+    name: "Password Field",
+    category: "Forms",
+    icon: KeyRound,
+    description: "Reveal, a requirement checklist, strength, and a Caps Lock warning in one field.",
+    usage: `"use client";
+
+import { useState } from "react";
+import {
+  PasswordField,
+  PasswordFieldCapsLock,
+  PasswordFieldControl,
+  PasswordFieldError,
+  PasswordFieldInput,
+  PasswordFieldLabel,
+  PasswordFieldRequirement,
+  PasswordFieldRequirements,
+  PasswordFieldReveal,
+  PasswordFieldStrength,
+  type PasswordFieldVariant,
+} from "@/components/ui/uai/password-field";
+
+const hasLength = (value: string) => value.length >= 12;
+const hasMixedCase = (value: string) => /[a-z]/.test(value) && /[A-Z]/.test(value);
+const hasNumber = (value: string) => /\\d/.test(value);
+const hasSymbol = (value: string) => /[^A-Za-z0-9]/.test(value);
+
+export function PasswordFieldPreview({ variant = "stacked" }: { variant?: PasswordFieldVariant }) {
+  const [value, setValue] = useState("harbor-lights7");
+  const [touched, setTouched] = useState(false);
+  const valid = [hasLength, hasMixedCase, hasNumber, hasSymbol].every((test) => test(value));
+  return (
+    <PasswordField
+      variant={variant}
+      value={value}
+      onValueChange={setValue}
+      required
+      invalid={touched && !valid}
+    >
+      <PasswordFieldLabel>New password</PasswordFieldLabel>
+      <PasswordFieldControl>
+        <PasswordFieldInput name="new-password" onBlur={() => setTouched(true)} />
+        <PasswordFieldReveal />
+      </PasswordFieldControl>
+      <PasswordFieldCapsLock />
+      <PasswordFieldStrength />
+      <PasswordFieldRequirements>
+        <PasswordFieldRequirement test={hasLength}>12 or more characters</PasswordFieldRequirement>
+        <PasswordFieldRequirement test={hasMixedCase}>
+          Upper and lowercase letters
+        </PasswordFieldRequirement>
+        <PasswordFieldRequirement test={hasNumber}>A number</PasswordFieldRequirement>
+        <PasswordFieldRequirement test={hasSymbol}>A symbol, like - or !</PasswordFieldRequirement>
+      </PasswordFieldRequirements>
+      <PasswordFieldError>Meet every requirement to save the new password.</PasswordFieldError>
+    </PasswordField>
+  );
+}
+`,
+    accessibility: [
+      "Label, description, Caps Lock warning, strength, requirements, and error are linked to the input through aria-describedby; invalid sets aria-invalid with an inline alert and no native validation bubble.",
+      "The reveal control is a toggle button with a fixed name and aria-pressed. Clicking it keeps focus and the caret in the input.",
+      "Each requirement reads as met or not met in text, and strength is a meter with a text value, so neither relies on color. Requirement progress is announced politely once typing pauses, not per keystroke.",
+      "All built-in copy (required marker, reveal name, Caps Lock message, strength words, requirement prefixes, summary) is set through props or children for translation.",
     ],
   },
   {

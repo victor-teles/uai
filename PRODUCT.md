@@ -151,7 +151,7 @@ screen readers, touch input, dark and light themes, and reduced-motion preferenc
 
 Each component ships three named visual variants with replaceable compound children, an interactive preview, installation source, usage code, accessibility notes, and behavior tests.
 
-These components own local interaction and accessibility. Applications own validation policy, remote search, upload transport, persistence, and navigation. File uploads in the workbench simulate progress locally. The date-range example uses fixed release dates and calendar dates without timezone conversion. The unsaved-changes preview disables page-exit warnings while exercising save, discard, and failure states; installed code enables the native warning while dirty, and applications supply SPA navigation blocking.
+These components own local interaction and accessibility. Applications own validation policy, remote search, upload transport, persistence, and navigation. Password Field owns reveal, Caps Lock detection, requirement progress, the derived strength score, and the polite announcement that follows a pause in typing; applications own the password policy (each rule is a child with its own test), any strength estimator (pass a 0–4 `score`), breach checks, and when the field is invalid. File uploads in the workbench simulate progress locally. The date-range example uses fixed release dates and calendar dates without timezone conversion. The unsaved-changes preview disables page-exit warnings while exercising save, discard, and failure states; installed code enables the native warning while dirty, and applications supply SPA navigation blocking.
 
 ## Navigation and layout
 
