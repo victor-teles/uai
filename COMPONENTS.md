@@ -160,7 +160,7 @@ A checked entry is in the registry. An unchecked entry is not built yet; _queued
 - [ ] **Holiday Calendar** — Mark feriados on a month calendar and count business days from data the consumer supplies. _Queued._
 - [ ] **Money Field** — Type an amount cents-first with the `R$ 0,00` mask, a currency prefix, limits, and inline range feedback.
 - [ ] **Pix Key Field** — Detect a Pix key as CPF, CNPJ, phone, e-mail, or random key, then mask and validate it.
-- [ ] **Payment Method Picker** — Choose between Pix, card, and boleto with per-method discount, installments, and the matching panel.
+- [x] **Payment Method Picker** — Choose between Pix, card, and boleto with per-method discount, installments, and the matching panel.
 - [ ] **Bank Picker** — Search and select a bank with a recent choice, disabled reasons, and loading, empty, and error states.
 - [ ] **Fiscal Recipient Fields** — Switch between individual and company billing details, keeping legal name, document, and inscrição estadual.
 - [ ] **WhatsApp Button** — Open a WhatsApp chat with a prefilled message, business hours, and an offline fallback.
