@@ -262,7 +262,7 @@ A checked entry is in the registry. An unchecked entry is not built yet; _queued
 ### Brazil blocks
 
 - [x] **Address Form** — Fill a Brazilian delivery address from the CEP, then land focus on Número, in stacked, split, and compact layouts.
-- [ ] **Checkout Brasil** — Guide CPF or CNPJ, address by CEP, shipping, payment by Pix, card, or boleto, and a confirmation that holds the Pix code.
+- [x] **Checkout Brasil** — Guide CPF or CNPJ, address by CEP, shipping, payment by Pix, card, or boleto, and a confirmation that holds the Pix code.
 - [ ] **Extrato** — List Pix, boleto, and TED entries by day with a running balance in BRL, filters, and a receipt drawer.
 
 ## Improvement opportunities
@@ -483,6 +483,6 @@ Each of these repeats across categories. Fix the pattern once, then sweep.
 - [ ] Sweep the three patterns that repeat most: focus on removal, missing exits, and button width across labels.
 - [ ] Build **Data Table** and **Code Block**, which several existing blocks hand-roll today.
 - [ ] Extract **Password Field**, **Code Field**, and **Bank Picker** from the blocks that already contain them.
-- [ ] Build **Shipping Options** and **Payment Method Picker**, then compose **Checkout Brasil** from the Brazil items.
+- [x] Build **Shipping Options** and **Payment Method Picker**, then compose **Checkout Brasil** from the Brazil items.
 - [ ] Build **Coding Agent Session** to show Diff Review, Agent Question, Context Meter, and Voice Input together.
 - [ ] Build **Site Header** and **Site Footer** to frame the marketing blocks.
