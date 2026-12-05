@@ -215,7 +215,7 @@ Diff Review covers the moment before an agent's edit lands: per-change accept an
 
 Each block composes existing Uai components, ships three named layout variants with replaceable compound regions, an interactive preview, installation source, usage code, accessibility notes, and behavior tests. Blocks stack on narrow containers.
 
-These blocks own section labelling, layout, and the local interaction of their regions: billing-period selection, question search and disclosure, waitlist confirmation and focus, and contact form states. Applications own copy, media, prices, billing, customer stories, signup storage, message delivery, and support hours. Previews use the invented company Ferrow, invented customers, and neutral SVG artwork, never real trademarks. The waitlist preview resolves a timed promise locally, and ana@example.com returns the already-joined state. The contact preview resolves locally, and addresses ending in @fail.test show the error state.
+These blocks own section labelling, layout, and the local interaction of their regions: billing-period selection, question search and disclosure, waitlist confirmation and focus, contact form states, and the site header's open menu, hover intent, menu keyboard movement, scroll-condensed state, and mobile sheet. Applications own routing and which page is current, copy, media, prices, billing, customer stories, signup storage, message delivery, and support hours. Previews use the invented company Ferrow, invented customers, and neutral SVG artwork, never real trademarks. The waitlist preview resolves a timed promise locally, and ana@example.com returns the already-joined state. The contact preview resolves locally, and addresses ending in @fail.test show the error state.
 
 ## Application surfaces
 
