@@ -1,9 +1,10 @@
-import { Barcode, CreditCard, IdCard, MapPin, QrCode, Repeat, Wallet } from "lucide-react";
+import { Barcode, CreditCard, IdCard, MapPin, Phone, QrCode, Repeat, Wallet } from "lucide-react";
 import type { RegistryCatalogItem } from "../catalog";
 
 export type BrazilItemId =
   | "document-field"
   | "cep-field"
+  | "phone-field-br"
   | "pix-payment"
   | "boleto-payment"
   | "installment-picker"
@@ -140,6 +141,69 @@ export function CepFieldPreview({ variant = "rounded" }: { variant?: CepFieldVar
       "Lookup runs once when eight digits are entered, and again from Enter or the Buscar button.",
       "Progress, not-found, and failure messages live in a polite status region linked to the input.",
       "The resolved address renders as an address element after a successful lookup.",
+    ],
+  },
+  {
+    id: "phone-field-br",
+    keywords: ["telefone", "celular", "whatsapp", "ddd", "mobile", "e164", "tel", "brasil"],
+    name: "Brazilian Phone Field",
+    category: "Brazil",
+    icon: Phone,
+    description:
+      "Phone entry that masks mobile and landline numbers, checks the DDD, and hands over E.164.",
+    usage: `"use client";
+
+import { useState } from "react";
+import {
+  PhoneFieldBr,
+  PhoneFieldBrControl,
+  PhoneFieldBrDescription,
+  PhoneFieldBrError,
+  PhoneFieldBrInput,
+  PhoneFieldBrKind,
+  PhoneFieldBrLabel,
+  PhoneFieldBrPrefix,
+  type PhoneFieldBrVariant,
+  phoneBrToE164,
+} from "@/components/ui/uai/phone-field-br";
+
+export function PhoneFieldBrPreview({
+  variant = "prefix",
+  defaultValue = "+5511987654321",
+}: {
+  variant?: PhoneFieldBrVariant;
+  defaultValue?: string;
+}) {
+  const [e164, setE164] = useState(() => phoneBrToE164(defaultValue));
+
+  return (
+    <PhoneFieldBr
+      variant={variant}
+      name="telefone"
+      defaultValue={defaultValue}
+      onValueChange={(_, details) => setE164(details.e164)}
+      required
+    >
+      <PhoneFieldBrLabel>Telefone para contato</PhoneFieldBrLabel>
+      <PhoneFieldBrControl>
+        <PhoneFieldBrPrefix />
+        <PhoneFieldBrInput />
+        <PhoneFieldBrKind />
+      </PhoneFieldBrControl>
+      <PhoneFieldBrDescription>
+        {e164 ? \`Enviado como \${e164}.\` : "Celular ou fixo, com DDD."}
+      </PhoneFieldBrDescription>
+      <PhoneFieldBrError />
+    </PhoneFieldBr>
+  );
+}
+`,
+    accessibility: [
+      "The number is a text input with the telephone keypad (inputmode tel) and the tel, tel-national, or tel-area-code and tel-local autocomplete tokens.",
+      "Masking keeps the caret beside the same digit, and Backspace or Delete across a mask character removes the neighbouring digit.",
+      "Errors set aria-invalid and replace the description in aria-describedby with an inline alert; the field never shows the browser's validation bubble.",
+      "In Split the DDD and number cells form a group named by the label, each cell adds its own name, and focus moves between them after two DDD digits and on Backspace.",
+      "The +55 prefix is linked as a description, and the detected kind and state are printed as text.",
     ],
   },
   {
