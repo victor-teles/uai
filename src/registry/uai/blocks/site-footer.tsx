@@ -451,7 +451,7 @@ export type SiteFooterLanguageProps = Omit<
 const languageTriggerClass =
   "h-7 w-auto max-w-full cursor-pointer gap-1.5 rounded-full border-0 bg-secondary py-0 pr-2 pl-2.5 text-[12.5px]/[18px] font-medium text-secondary-foreground shadow-none transition-colors duration-120 ease-out hover:bg-[color-mix(in_oklab,var(--secondary)_85%,var(--foreground))] data-[size=default]:h-7 motion-reduce:transition-none dark:bg-secondary dark:hover:bg-[color-mix(in_oklab,var(--secondary)_85%,var(--foreground))] [&_svg]:size-3.5 [&_svg:not([class*='text-'])]:text-muted-foreground";
 const languageContentClass =
-  "min-w-40 rounded-[14px] border-0 bg-popover p-0 text-popover-foreground shadow-[0_0_0_1px_var(--border-strong),0_12px_28px_-10px_oklch(0_0_0/0.32),0_2px_6px_-2px_oklch(0_0_0/0.12)] duration-180 ease-[cubic-bezier(0.16,1,0.3,1)] data-[state=closed]:zoom-out-96 data-closed:zoom-out-96 data-[state=open]:zoom-in-96 data-open:zoom-in-96 data-[state=open]:[--tw-enter-translate-x:0]! data-open:[--tw-enter-translate-x:0]! data-[state=open]:[--tw-enter-translate-y:0]! data-open:[--tw-enter-translate-y:0]! motion-reduce:data-[state=closed]:animate-none motion-reduce:data-closed:animate-none motion-reduce:data-[state=open]:animate-none motion-reduce:data-open:animate-none";
+  "min-w-40 rounded-[14px] border-0 bg-popover p-0 text-popover-foreground shadow-[0_0_0_1px_var(--border-strong),0_12px_28px_-10px_oklch(0_0_0/0.32),0_2px_6px_-2px_oklch(0_0_0/0.12)] duration-180 ease-out-quint data-[state=closed]:duration-150 data-closed:duration-150 data-[state=closed]:zoom-out-96 data-closed:zoom-out-96 data-[state=open]:zoom-in-96 data-open:zoom-in-96 data-[state=open]:[--tw-enter-translate-x:0]! data-open:[--tw-enter-translate-x:0]! data-[state=open]:[--tw-enter-translate-y:0]! data-open:[--tw-enter-translate-y:0]! motion-reduce:data-[state=closed]:animate-none motion-reduce:data-closed:animate-none motion-reduce:data-[state=open]:animate-none motion-reduce:data-open:animate-none";
 
 /**
  * A language select with a globe icon. Compose SiteFooterLanguageOption items inside; it reports
@@ -523,7 +523,11 @@ export function SiteFooterLanguageOption({
   );
 }
 
-type ThemeContext = { value: SiteFooterTheme; select: (value: SiteFooterTheme) => void };
+type ThemeContext = {
+  value: SiteFooterTheme;
+  tabStop: SiteFooterTheme | undefined;
+  select: (value: SiteFooterTheme) => void;
+};
 const ThemeContext = createContext<ThemeContext | null>(null);
 
 const MOVES: Record<string, (index: number, count: number) => number> = {
@@ -562,11 +566,21 @@ export function SiteFooterThemeSwitch({
   const ref = useRef<HTMLDivElement>(null);
   const [internal, setInternal] = useState<SiteFooterTheme>(defaultValue);
   const current = value ?? internal;
+  const [tabStop, setTabStop] = useState<SiteFooterTheme | undefined>(current);
   const select = (next: SiteFooterTheme) => {
     if (next === current) return;
     if (value === undefined) setInternal(next);
     onValueChange?.(next);
   };
+  // The tab stop is the checked option, or the first enabled one when the composed options do
+  // not include the current value, so the group always stays reachable from the keyboard.
+  useIsomorphicLayoutEffect(() => {
+    const options = Array.from(
+      ref.current?.querySelectorAll<HTMLButtonElement>("[role=radio]:not(:disabled)") ?? [],
+    );
+    const checked = options.find((option) => option.dataset.value === current);
+    setTabStop((checked ?? options[0])?.dataset.value as SiteFooterTheme | undefined);
+  });
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     const move = MOVES[event.key];
@@ -583,7 +597,7 @@ export function SiteFooterThemeSwitch({
     if (theme) select(theme);
   };
   return (
-    <ThemeContext.Provider value={{ value: current, select }}>
+    <ThemeContext.Provider value={{ value: current, tabStop, select }}>
       <div
         role="radiogroup"
         data-slot="site-footer-theme-switch"
@@ -648,7 +662,7 @@ export function SiteFooterThemeOption({
       type="button"
       data-value={value}
       aria-label={ariaLabel ?? THEME_LABELS[value]}
-      tabIndex={checked ? 0 : -1}
+      tabIndex={context.tabStop === value ? 0 : -1}
       onClick={(event) => {
         onClick?.(event);
         if (!event.defaultPrevented) context.select(value);
@@ -736,7 +750,12 @@ export function SiteFooterStatus({
       {content}
     </a>
   ) : (
-    <span data-slot="site-footer-status" data-tone={tone} className={classes}>
+    <span
+      data-slot="site-footer-status"
+      data-tone={tone}
+      className={classes}
+      {...(props as ComponentProps<"span">)}
+    >
       {content}
     </span>
   );

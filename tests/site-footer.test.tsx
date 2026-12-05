@@ -186,6 +186,34 @@ test("the newsletter is a Newsletter Form inside the footer", async () => {
   expect(await within(footer).findByText(/You’re subscribed/)).toBeTruthy();
 });
 
+test("a theme switch without its current value keeps the first option tabbable", () => {
+  render(
+    <SiteFooter>
+      <SiteFooterThemeSwitch aria-label="Appearance">
+        <SiteFooterThemeOption value="light" aria-label="Claro" />
+        <SiteFooterThemeOption value="dark" aria-label="Escuro" />
+      </SiteFooterThemeSwitch>
+    </SiteFooter>,
+  );
+  const radios = within(screen.getByRole("radiogroup", { name: "Appearance" })).getAllByRole(
+    "radio",
+  );
+  expect(radios.map((radio) => radio.tabIndex)).toEqual([0, -1]);
+});
+
+test("a status without a link keeps its attributes", () => {
+  render(
+    <SiteFooter>
+      <SiteFooterStatus id="status" title="Updated 2 minutes ago">
+        All systems normal
+      </SiteFooterStatus>
+    </SiteFooter>,
+  );
+  const status = screen.getByText("All systems normal");
+  expect(status.id).toBe("status");
+  expect(status.getAttribute("title")).toBe("Updated 2 minutes ago");
+});
+
 test("renders every variant, accepts custom theme options, and guards its parts", () => {
   for (const variant of SITE_FOOTER_VARIANTS) {
     const view = render(<Fixture variant={variant} />);
