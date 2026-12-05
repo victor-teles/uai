@@ -6,11 +6,15 @@ import {
   type ComponentProps,
   createContext,
   type FormEvent,
+  useCallback,
   useContext,
+  useEffect,
   useId,
+  useRef,
   useState,
 } from "react";
 import { Button } from "@/components/ui/button";
+import { FormField, FormFieldError, type FormFieldProps } from "@/components/ui/uai/form-field";
 import {
   StatusBanner,
   StatusBannerContent,
@@ -276,16 +280,72 @@ export type ContactSectionFormProps = Omit<ComponentProps<"form">, "onSubmit"> &
   ) => Promise<ContactSectionResult | void> | ContactSectionResult | void;
 };
 
-export function ContactSectionForm({ onSend, className, ...props }: ContactSectionFormProps) {
+type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+type FormContextValue = {
+  errors: Record<string, string>;
+  register: (id: string) => () => void;
+};
+const FormContext = createContext<FormContextValue | null>(null);
+const FieldContext = createContext<string | null>(null);
+
+function isControl(element: Element | EventTarget | null): element is Control {
+  return (
+    (element instanceof HTMLInputElement ||
+      element instanceof HTMLTextAreaElement ||
+      element instanceof HTMLSelectElement) &&
+    element.willValidate
+  );
+}
+
+/** A written message for the first failed constraint, instead of the browser's wording. */
+function errorMessage(control: Control) {
+  const { validity } = control;
+  if (validity.valueMissing) return "This field is required.";
+  if (validity.typeMismatch && control.type === "email")
+    return "Enter an email address, like name@company.com.";
+  if (validity.tooShort && !(control instanceof HTMLSelectElement))
+    return `Use at least ${control.minLength} characters.`;
+  return control.validationMessage;
+}
+
+export function ContactSectionForm({
+  onSend,
+  onInput,
+  className,
+  ...props
+}: ContactSectionFormProps) {
   const section = useSection("ContactSectionForm");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const fields = useRef(new Set<string>());
+  const register = useCallback((id: string) => {
+    fields.current.add(id);
+    return () => {
+      fields.current.delete(id);
+    };
+  }, []);
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (section.status === "submitting") return;
     const form = event.currentTarget;
-    if (!form.checkValidity()) {
-      form.reportValidity();
+    const invalid = Array.from(form.elements).filter(
+      (element): element is Control => isControl(element) && !element.validity.valid,
+    );
+    const [first] = invalid;
+    if (first) {
+      // Contact Section Fields show their message inline and the first one takes focus. A
+      // control composed outside them falls back to the browser's own validation message.
+      setErrors(
+        Object.fromEntries(
+          invalid
+            .filter((control) => fields.current.has(control.id))
+            .map((control) => [control.id, errorMessage(control)]),
+        ),
+      );
+      if (fields.current.has(first.id)) first.focus();
+      else form.reportValidity();
       return;
     }
+    setErrors({});
     section.setStatus("submitting");
     try {
       const result = await onSend(new FormData(form));
@@ -295,20 +355,67 @@ export function ContactSectionForm({ onSend, className, ...props }: ContactSecti
     }
   };
   return (
-    <form
-      noValidate
-      aria-busy={section.status === "submitting"}
-      data-slot="contact-section-form"
-      className={cn(
-        "grid min-w-0 gap-3",
-        section.variant === "card"
-          ? "rounded-xl bg-[color-mix(in_oklab,var(--muted)_70%,var(--card))] p-4"
-          : "rounded-none bg-transparent p-0",
-        className,
-      )}
-      {...props}
-      onSubmit={handleSubmit}
-    />
+    <FormContext.Provider value={{ errors, register }}>
+      <form
+        noValidate
+        aria-busy={section.status === "submitting"}
+        data-slot="contact-section-form"
+        className={cn(
+          "grid min-w-0 gap-3",
+          section.variant === "card"
+            ? "rounded-xl bg-[color-mix(in_oklab,var(--muted)_70%,var(--card))] p-4"
+            : "rounded-none bg-transparent p-0",
+          className,
+        )}
+        {...props}
+        onInput={(event) => {
+          onInput?.(event);
+          // A flagged field re-checks as it is edited and drops its message once valid.
+          const target = event.target;
+          if (!isControl(target) || !errors[target.id]) return;
+          const { id } = target;
+          if (target.validity.valid) setErrors(({ [id]: _fixed, ...rest }) => rest);
+          else setErrors((current) => ({ ...current, [id]: errorMessage(target) }));
+        }}
+        onSubmit={handleSubmit}
+      />
+    </FormContext.Provider>
+  );
+}
+
+/**
+ * A Form Field whose validation the form owns: an empty or malformed value marks it invalid
+ * and fills its Contact Section Field Error. Compose Form Field parts inside it.
+ */
+export function ContactSectionField({ inputId, invalid, ...props }: FormFieldProps) {
+  const form = useContext(FormContext);
+  if (!form) throw new Error("ContactSectionField must be used within ContactSectionForm");
+  const generatedId = useId();
+  const id = inputId ?? generatedId;
+  const { register } = form;
+  useEffect(() => register(id), [register, id]);
+  return (
+    <FieldContext.Provider value={id}>
+      <FormField
+        data-slot="contact-section-field"
+        {...props}
+        inputId={id}
+        invalid={invalid || Boolean(form.errors[id])}
+      />
+    </FieldContext.Provider>
+  );
+}
+
+/** The field's validation message. Children replace the default wording. */
+export function ContactSectionFieldError({ children, ...props }: ComponentProps<"p">) {
+  const form = useContext(FormContext);
+  const id = useContext(FieldContext);
+  if (!form || id === null)
+    throw new Error("ContactSectionFieldError must be used within ContactSectionField");
+  return (
+    <FormFieldError data-slot="contact-section-field-error" {...props}>
+      {children ?? form.errors[id]}
+    </FormFieldError>
   );
 }
 

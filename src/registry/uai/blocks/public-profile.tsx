@@ -80,8 +80,9 @@ export function PublicProfileAside({ className, ...props }: ComponentProps<"div"
         "grid min-w-0 rounded-[14px] border-0",
         variant === "compact" ? "gap-2 p-0" : "gap-3",
         variant === "sidebar" && "p-0 @min-[720px]:sticky @min-[720px]:top-4",
+        // The tinted band is a cover strip above the identity, never behind it.
         variant === "banner" &&
-          "bg-[linear-gradient(180deg,color-mix(in_oklab,var(--primary)_14%,var(--muted))_0_56px,var(--card)_56px)] p-[clamp(16px,4cqi,28px)] @min-[720px]:grid-cols-[minmax(0,1fr)_auto] @min-[720px]:items-end",
+          "bg-[linear-gradient(180deg,color-mix(in_oklab,var(--primary)_14%,var(--muted))_0_var(--public-profile-band),var(--card)_var(--public-profile-band))] p-[clamp(16px,4cqi,28px)] pt-[calc(var(--public-profile-band)+clamp(16px,4cqi,28px))] [--public-profile-band:clamp(48px,8cqi,80px)] @min-[720px]:grid-cols-[minmax(0,1fr)_auto] @min-[720px]:items-end",
         className,
       )}
       {...props}

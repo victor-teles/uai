@@ -12,6 +12,7 @@ export type CommerceBlocksItemId =
 export const commerceBlocksCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "product-detail",
+    keywords: ["pdp", "product", "page", "ecommerce"],
     name: "Product Detail",
     category: "Commerce",
     icon: PackageSearch,
@@ -206,13 +207,14 @@ export function ProductDetailPreview({ variant = "split" }: { variant?: ProductD
   },
   {
     id: "product-listing",
+    keywords: ["plp", "catalog", "products", "grid", "ecommerce", "shop"],
     name: "Product Listing",
     category: "Commerce",
     icon: LayoutGrid,
     description: "Categories, filters, sorting, result counts, and pagination.",
     usage: `"use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import {
   ProductListing,
   ProductListingAside,
@@ -221,6 +223,8 @@ import {
   ProductListingCategory,
   ProductListingCount,
   ProductListingDescription,
+  ProductListingFilterOption,
+  ProductListingFilterSelect,
   ProductListingFilters,
   ProductListingHeader,
   ProductListingMain,
@@ -241,14 +245,6 @@ import {
   ProductListingToolbar,
   type ProductListingVariant,
 } from "@/components/uai/product-listing";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   EmptyState,
   EmptyStateAction,
@@ -275,7 +271,6 @@ const products = [
 ];
 
 export function ProductListingPreview({ variant = "grid" }: { variant?: ProductListingVariant }) {
-  const glazeId = useId();
   const [glaze, setGlaze] = useState("");
   const [inStock, setInStock] = useState(false);
   const [sort, setSort] = useState("featured");
@@ -293,27 +288,16 @@ export function ProductListingPreview({ variant = "grid" }: { variant?: ProductL
       }}
     >
       <FilterBarControls>
-        <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <Label htmlFor={glazeId}>Glaze</Label>
-          <Select
-            value={glaze || "all"}
-            onValueChange={(next) => setGlaze(next === "all" ? "" : next)}
-          >
-            <SelectTrigger
-              id={glazeId}
-              size="sm"
-              className="h-7 gap-1.5 rounded-full border-0 bg-secondary px-2.5 text-[12.5px] font-medium shadow-none dark:bg-secondary"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All glazes</SelectItem>
-              <SelectItem value="Ash">Ash</SelectItem>
-              <SelectItem value="Moss">Moss</SelectItem>
-              <SelectItem value="Clay">Clay</SelectItem>
-            </SelectContent>
-          </Select>
-        </span>
+        <ProductListingFilterSelect
+          label="Glaze"
+          value={glaze || "all"}
+          onValueChange={(next) => setGlaze(next === "all" ? "" : next)}
+        >
+          <ProductListingFilterOption value="all">All glazes</ProductListingFilterOption>
+          <ProductListingFilterOption value="Ash">Ash</ProductListingFilterOption>
+          <ProductListingFilterOption value="Moss">Moss</ProductListingFilterOption>
+          <ProductListingFilterOption value="Clay">Clay</ProductListingFilterOption>
+        </ProductListingFilterSelect>
         <label style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <input
             type="checkbox"
@@ -427,13 +411,14 @@ export function ProductListingPreview({ variant = "grid" }: { variant?: ProductL
     accessibility: [
       'Categories and pagination are labelled nav landmarks of real links; the current entry carries aria-current="page".',
       "The result count is a polite status region, so filter and sort changes are announced without moving focus.",
-      "Sort is a labelled select that opens a listbox; filters are Filter Bar controls with named remove buttons on each chip.",
+      "Sort and filter controls are menu buttons named by their label and current choice, and open a radio menu below the trigger; filters are Filter Bar controls with named remove buttons on each chip.",
       "Each product is a list item labelled by its h3 name; the name link stretches across the card and shows one visible focus ring on the card.",
       "Disabled previous and next links drop their href and set aria-disabled.",
     ],
   },
   {
     id: "cart-drawer",
+    keywords: ["cart", "basket", "sidebar", "ecommerce", "carrinho"],
     name: "Cart Drawer",
     category: "Commerce",
     icon: ShoppingBag,
@@ -660,6 +645,7 @@ export function CartDrawerPreview({ variant = "side" }: { variant?: CartDrawerVa
   },
   {
     id: "checkout",
+    keywords: ["payment", "checkout", "ecommerce", "pagamento", "compra"],
     name: "Checkout",
     category: "Commerce",
     icon: CreditCard,
@@ -673,6 +659,7 @@ import {
   CheckoutConfirmationTitle,
   CheckoutDescription,
   CheckoutError,
+  CheckoutField,
   CheckoutFieldRow,
   CheckoutHeader,
   CheckoutMain,
@@ -693,7 +680,7 @@ import {
   CheckoutTitle,
   type CheckoutVariant,
 } from "@/components/uai/checkout";
-import { FormField, FormFieldInput, FormFieldLabel } from "@/components/ui/uai/form-field";
+import { FormFieldError, FormFieldInput, FormFieldLabel } from "@/components/ui/uai/form-field";
 import {
   PriceSummaryHeader,
   PriceSummaryItem,
@@ -729,11 +716,16 @@ function PaymentPlaceholder({ label, value }: { label: string; value: string }) 
 export function CheckoutPreview({ variant = "split" }: { variant?: CheckoutVariant }) {
   const [entries, setEntries] = useState<Record<string, string>>({});
   const [attempts, setAttempts] = useState(0);
-  const field = (name: string, label: string, type = "text", autoComplete?: string) => (
-    <FormField required variant={variant === "compact" ? "compact" : "outlined"}>
+  const field = (name: string, label: string, error: string, autoComplete?: string) => (
+    <CheckoutField required>
       <FormFieldLabel>{label}</FormFieldLabel>
-      <FormFieldInput name={name} type={type} autoComplete={autoComplete} />
-    </FormField>
+      <FormFieldInput
+        name={name}
+        type={name === "email" ? "email" : "text"}
+        autoComplete={autoComplete}
+      />
+      <FormFieldError>{error}</FormFieldError>
+    </CheckoutField>
   );
   return (
     <Checkout
@@ -770,7 +762,7 @@ export function CheckoutPreview({ variant = "split" }: { variant?: CheckoutVaria
           </CheckoutSectionHeader>
           <CheckoutSectionSummary>{entries.email}</CheckoutSectionSummary>
           <CheckoutSectionForm>
-            {field("email", "Email", "email", "email")}
+            {field("email", "Email", "Enter an email address, like rosa@example.com.", "email")}
             <CheckoutSectionContinue>Continue to delivery</CheckoutSectionContinue>
           </CheckoutSectionForm>
         </CheckoutSection>
@@ -783,11 +775,11 @@ export function CheckoutPreview({ variant = "split" }: { variant?: CheckoutVaria
             {entries.name}, {entries.address}, {entries.postal}
           </CheckoutSectionSummary>
           <CheckoutSectionForm>
-            {field("name", "Full name", "text", "name")}
-            {field("address", "Street address", "text", "street-address")}
+            {field("name", "Full name", "Enter the name for the delivery.", "name")}
+            {field("address", "Street address", "Enter a street and number.", "street-address")}
             <CheckoutFieldRow>
-              {field("city", "City", "text", "address-level2")}
-              {field("postal", "Postal code", "text", "postal-code")}
+              {field("city", "City", "Enter a city.", "address-level2")}
+              {field("postal", "Postal code", "Enter a postal code.", "postal-code")}
             </CheckoutFieldRow>
             <CheckoutSectionContinue>Continue to payment</CheckoutSectionContinue>
           </CheckoutSectionForm>
@@ -862,7 +854,8 @@ export function CheckoutPreview({ variant = "split" }: { variant?: CheckoutVaria
 }
 `,
     accessibility: [
-      "Each step is a labelled section with a native form, so required fields validate before the step completes.",
+      "Each step is a labelled section with its own form. Continue checks required and typed fields inline: failing fields get aria-invalid and a linked error, and focus moves to the first one.",
+      "A collapsed step keeps its form mounted, so Edit reopens it with what the shopper entered.",
       'Continue and Edit move focus to the heading of the step that opens; completed headings include visually hidden ", complete" text.',
       'Step Indicator mirrors progress with aria-current="step" on the current step.',
       "The payment slot is a labelled fieldset for provider-hosted fields; the block never renders card inputs.",
@@ -871,6 +864,7 @@ export function CheckoutPreview({ variant = "split" }: { variant?: CheckoutVaria
   },
   {
     id: "order-tracking",
+    keywords: ["tracking", "shipment", "delivery", "rastreio"],
     name: "Order Tracking",
     category: "Commerce",
     icon: Truck,
@@ -1028,6 +1022,7 @@ export function OrderTrackingPreview({ variant = "split" }: { variant?: OrderTra
   },
   {
     id: "subscription-management",
+    keywords: ["billing", "plans", "subscription", "upgrade", "assinatura"],
     name: "Subscription Management",
     category: "Commerce",
     icon: Repeat,
@@ -1046,10 +1041,13 @@ import {
   SubscriptionManagementPanel,
   SubscriptionManagementPayment,
   SubscriptionManagementPeriod,
+  SubscriptionManagementPlanConfirm,
+  SubscriptionManagementPlanConfirmAction,
   SubscriptionManagementPlanDetail,
   SubscriptionManagementPlanName,
   SubscriptionManagementPlanOption,
   SubscriptionManagementPlanOptions,
+  SubscriptionManagementPlanStatus,
   SubscriptionManagementPlanSubmit,
   SubscriptionManagementPlans,
   SubscriptionManagementPrice,
@@ -1093,8 +1091,10 @@ export function SubscriptionManagementPreview({
   variant?: SubscriptionManagementVariant;
 }) {
   const [current, setCurrent] = useState("studio");
+  const [selected, setSelected] = useState("studio");
   const [canceled, setCanceled] = useState(false);
   const plan = plans.find((item) => item.id === current) ?? plans[1];
+  const next = plans.find((item) => item.id === selected) ?? plan;
   return (
     <SubscriptionManagement variant={variant}>
       <SubscriptionManagementHeader>
@@ -1124,10 +1124,13 @@ export function SubscriptionManagementPreview({
         </SubscriptionManagementPanel>
         <SubscriptionManagementPanel title="Change plan">
           <SubscriptionManagementPlans
-            key={current}
             currentPlan={current}
             defaultPeriod="monthly"
-            onPlanChange={(next) => setCurrent(next)}
+            onSelectedPlanChange={setSelected}
+            onPlanChange={async (id) => {
+              await new Promise((resolve) => setTimeout(resolve, 900));
+              setCurrent(id);
+            }}
           >
             <PricingToggleList aria-label="Billing period">
               <PricingToggleOption value="monthly">Monthly</PricingToggleOption>
@@ -1152,6 +1155,34 @@ export function SubscriptionManagementPreview({
               ))}
             </SubscriptionManagementPlanOptions>
             <SubscriptionManagementPlanSubmit />
+            <SubscriptionManagementPlanStatus>
+              You're on the {plan?.name} plan. The new price starts with the Nov 1, 2026 invoice.
+            </SubscriptionManagementPlanStatus>
+            <SubscriptionManagementPlanConfirm>
+              <ConfirmationDialogTitle>Switch to the {next?.name} plan?</ConfirmationDialogTitle>
+              <ConfirmationDialogDescription>
+                <p style={{ margin: 0 }}>
+                  <PricingTogglePrice period="monthly">
+                    Your price goes from \${plan?.monthly} to \${next?.monthly} per month,
+                  </PricingTogglePrice>
+                  <PricingTogglePrice period="yearly">
+                    Your price goes from \${plan?.yearly} to \${next?.yearly} per month, billed
+                    yearly,
+                  </PricingTogglePrice>{" "}
+                  starting with the Nov 1, 2026 invoice.
+                </p>
+                <ConfirmationDialogImpact>
+                  <li>{next?.seats}</li>
+                  <li>8 seats and 64 GB in use today</li>
+                </ConfirmationDialogImpact>
+              </ConfirmationDialogDescription>
+              <ConfirmationDialogActions>
+                <ConfirmationDialogCancel>Keep {plan?.name}</ConfirmationDialogCancel>
+                <SubscriptionManagementPlanConfirmAction>
+                  Switch to {next?.name}
+                </SubscriptionManagementPlanConfirmAction>
+              </ConfirmationDialogActions>
+            </SubscriptionManagementPlanConfirm>
           </SubscriptionManagementPlans>
         </SubscriptionManagementPanel>
       </SubscriptionManagementColumn>
@@ -1222,7 +1253,8 @@ export function SubscriptionManagementPreview({
     accessibility: [
       "Plan choices are radios in a labelled radio group, so arrow keys move the selection; the current plan is named in text.",
       "The billing period is a Pricing Toggle radio group with arrow-key navigation, and every plan price follows it.",
-      "Change plan stays disabled until a different plan is selected.",
+      "Change plan stays disabled until a different plan is selected, then opens a confirmation that names the new price.",
+      "While the change saves, the button keeps focus and reports aria-disabled; the result is announced in a status region and focus moves to the new current plan.",
       'Usage limits use role="meter" with aria-valuetext; the visible text matches, and the bar turns warning-toned at 80%.',
       "Cancellation opens a Confirmation Dialog that focuses the safe action and lists what the customer loses.",
     ],

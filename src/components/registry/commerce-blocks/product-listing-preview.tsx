@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import {
   ProductListing,
   ProductListingAside,
@@ -9,6 +9,8 @@ import {
   ProductListingCategory,
   ProductListingCount,
   ProductListingDescription,
+  ProductListingFilterOption,
+  ProductListingFilterSelect,
   ProductListingFilters,
   ProductListingHeader,
   ProductListingMain,
@@ -29,14 +31,6 @@ import {
   ProductListingToolbar,
   type ProductListingVariant,
 } from "@/components/uai/product-listing";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   EmptyState,
   EmptyStateAction,
@@ -63,7 +57,6 @@ const products = [
 ];
 
 export function ProductListingPreview({ variant = "grid" }: { variant?: ProductListingVariant }) {
-  const glazeId = useId();
   const [glaze, setGlaze] = useState("");
   const [inStock, setInStock] = useState(false);
   const [sort, setSort] = useState("featured");
@@ -81,27 +74,16 @@ export function ProductListingPreview({ variant = "grid" }: { variant?: ProductL
       }}
     >
       <FilterBarControls>
-        <span style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <Label htmlFor={glazeId}>Glaze</Label>
-          <Select
-            value={glaze || "all"}
-            onValueChange={(next) => setGlaze(next === "all" ? "" : next)}
-          >
-            <SelectTrigger
-              id={glazeId}
-              size="sm"
-              className="h-7 gap-1.5 rounded-full border-0 bg-secondary px-2.5 text-[12.5px] font-medium shadow-none dark:bg-secondary"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All glazes</SelectItem>
-              <SelectItem value="Ash">Ash</SelectItem>
-              <SelectItem value="Moss">Moss</SelectItem>
-              <SelectItem value="Clay">Clay</SelectItem>
-            </SelectContent>
-          </Select>
-        </span>
+        <ProductListingFilterSelect
+          label="Glaze"
+          value={glaze || "all"}
+          onValueChange={(next) => setGlaze(next === "all" ? "" : next)}
+        >
+          <ProductListingFilterOption value="all">All glazes</ProductListingFilterOption>
+          <ProductListingFilterOption value="Ash">Ash</ProductListingFilterOption>
+          <ProductListingFilterOption value="Moss">Moss</ProductListingFilterOption>
+          <ProductListingFilterOption value="Clay">Clay</ProductListingFilterOption>
+        </ProductListingFilterSelect>
         <label style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <input
             type="checkbox"

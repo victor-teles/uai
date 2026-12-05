@@ -175,21 +175,45 @@ test("cancelling announces Dictation cancelled", async () => {
   expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Message" }));
 });
 
+const BLOCKED = "Microphone blocked. Allow it in your browser's site settings, then try again.";
+const FAILED = "Couldn't transcribe that. Try again.";
+const errorLine = (text: string) =>
+  screen.getByText(text, { selector: "[data-slot=voice-input-error] span" });
+
 test("denied shows the blocked line, linked to a mic-off trigger", () => {
   render(<Dictation status="denied" />);
   const mic = screen.getByRole("button", { name: "Start dictation" });
-  const line = screen.getByText(
-    "Microphone blocked. Allow it in your browser's site settings, then try again.",
-  );
+  const line = errorLine(BLOCKED);
   expect(mic.getAttribute("aria-describedby")).toBe(line.id);
   expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+});
+
+test("denied and error replace the last announcement", () => {
+  const { rerender } = render(<Dictation status="recording" />);
+  rerender(<Dictation status="transcribing" />);
+  rerender(<Dictation status="error" />);
+  expect(screen.getByRole("status").textContent).toBe(FAILED);
+  rerender(<Dictation status="requesting" />);
+  rerender(<Dictation status="denied" />);
+  expect(screen.getByRole("status").textContent).toBe(BLOCKED);
+});
+
+test("the pill error takes its own row under the mic", () => {
+  render(
+    <VoiceInput variant="pill" status="error">
+      <VoiceInputTrigger />
+      <VoiceInputError />
+    </VoiceInput>,
+  );
+  const error = document.querySelector("[data-slot=voice-input-error]") as HTMLElement;
+  expect(error.className).toContain("[grid-area:2/1]!");
 });
 
 test("error offers Retry", async () => {
   const onRetry = mock();
   const user = userEvent.setup();
   render(<Dictation status="error" onRetry={onRetry} />);
-  expect(screen.getByText("Couldn't transcribe that. Try again.")).toBeTruthy();
+  expect(errorLine(FAILED)).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "Retry" }));
   expect(onRetry).toHaveBeenCalledTimes(1);
 });

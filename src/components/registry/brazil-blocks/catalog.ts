@@ -6,6 +6,7 @@ export type BrazilBlocksItemId = "address-form";
 export const brazilBlocksCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "address-form",
+    keywords: ["endereco", "address", "cep", "delivery", "entrega"],
     name: "Address Form",
     category: "Brazil",
     icon: MapPinHouse,

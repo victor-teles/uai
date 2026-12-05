@@ -86,7 +86,12 @@ test("shows bulk actions only with a selection and announces the count", async (
   await user.click(screen.getByRole("button", { name: "Export" }));
   expect(exportRows).toHaveBeenCalledTimes(1);
   view.rerender(<Fixture selectedCount={3} onClearSelection={clear} />);
-  expect(screen.getByRole("group", { name: "Bulk actions" })).toBeTruthy();
+  const bar = screen.getByRole("group", { name: "Bulk actions" });
+  // The bar covers the filter row in place instead of adding a row, so the table never moves.
+  expect(bar.classList.contains("absolute")).toBe(true);
+  expect(screen.getByRole("group", { name: "Table controls" }).classList.contains("relative")).toBe(
+    true,
+  );
   expect(screen.getByRole("status").textContent).toBe("3 selected");
   await user.click(screen.getByRole("button", { name: "Clear selection" }));
   expect(clear).toHaveBeenCalledTimes(1);

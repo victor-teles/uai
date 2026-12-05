@@ -10,6 +10,7 @@ export type AiBlocksItemId =
 export const aiBlocksCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "conversation-thread",
+    keywords: ["chat", "chatbot", "conversation", "messages", "ai"],
     name: "Conversation Thread",
     category: "AI",
     icon: MessagesSquare,
@@ -274,6 +275,7 @@ export function ConversationThreadPreview({
   },
   {
     id: "research-session",
+    keywords: ["research", "sources", "search", "ai"],
     name: "Research Session",
     category: "AI",
     icon: Microscope,
@@ -583,6 +585,7 @@ export function ResearchSessionPreview({
   },
   {
     id: "file-analysis",
+    keywords: ["document", "analysis", "upload", "ai"],
     name: "File Analysis",
     category: "AI",
     icon: FileSearch,
@@ -871,6 +874,7 @@ export function FileAnalysisPreview({ variant = "split" }: { variant?: FileAnaly
   },
   {
     id: "agent-run",
+    keywords: ["agent", "run", "tasks", "ai"],
     name: "Agent Run",
     category: "AI",
     icon: Bot,

@@ -27,6 +27,7 @@ export type AiItemId =
 export const aiCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "message",
+    keywords: ["chat", "bubble", "message", "ai", "assistant"],
     name: "Message",
     category: "AI",
     icon: MessageSquareText,
@@ -120,6 +121,7 @@ export function MessagePreview({ variant = "bubble" }: { variant?: MessageVarian
   },
   {
     id: "voice-input",
+    keywords: ["microphone", "dictation", "speech", "audio", "record"],
     name: "Voice Input",
     category: "AI",
     icon: Mic,
@@ -322,6 +324,7 @@ export function VoiceInputPreview({ variant = "inline" }: { variant?: VoiceInput
   },
   {
     id: "citation",
+    keywords: ["source", "reference", "footnote", "ai"],
     name: "Citation",
     category: "AI",
     icon: Quote,
@@ -396,6 +399,7 @@ export function CitationPreview({ variant = "number" }: { variant?: CitationVari
   },
   {
     id: "diff-review",
+    keywords: ["code", "diff", "changes", "review", "accept", "reject"],
     name: "Diff Review",
     category: "AI",
     icon: FileDiff,
@@ -557,6 +561,7 @@ export function DiffReviewPreview({ variant = "unified" }: { variant?: DiffRevie
   },
   {
     id: "attachment",
+    keywords: ["file", "chip", "upload", "ai"],
     name: "Attachment",
     category: "AI",
     icon: Paperclip,
@@ -678,6 +683,7 @@ export function AttachmentPreview({ variant = "row" }: { variant?: AttachmentVar
   },
   {
     id: "tool-call",
+    keywords: ["function", "call", "tool", "use", "agent", "ai"],
     name: "Tool Call",
     category: "AI",
     icon: Wrench,
@@ -785,6 +791,7 @@ export function ToolCallPreview({ variant = "card" }: { variant?: ToolCallVarian
   },
   {
     id: "agent-question",
+    keywords: ["ask", "choice", "options", "question", "ai"],
     name: "Agent Question",
     category: "AI",
     icon: CircleHelp,
@@ -937,6 +944,7 @@ export function AgentQuestionPreview({
   },
   {
     id: "response-status",
+    keywords: ["streaming", "stop", "generating", "ai", "status"],
     name: "Response Status",
     category: "AI",
     icon: Activity,
@@ -1025,6 +1033,7 @@ export function ResponseStatusPreview({ variant = "inline" }: { variant?: Respon
   },
   {
     id: "run-summary",
+    keywords: ["result", "summary", "agent", "ai"],
     name: "Run Summary",
     category: "AI",
     icon: ClipboardCheck,
@@ -1113,6 +1122,7 @@ export function RunSummaryPreview({ variant = "card" }: { variant?: RunSummaryVa
   },
   {
     id: "context-meter",
+    keywords: ["tokens", "usage", "context", "window", "ai"],
     name: "Context Meter",
     category: "AI",
     icon: Gauge,

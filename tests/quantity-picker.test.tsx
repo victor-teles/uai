@@ -83,6 +83,47 @@ test("commits direct input on Enter and clamps it to the available range", async
   expect((input as HTMLInputElement).value).toBe("5");
 });
 
+test("snaps a fractional entry to the default whole-number step", async () => {
+  const user = userEvent.setup();
+  const onValueChange = mock(() => {});
+
+  render(<QuantityPickerFixture defaultValue={2} onValueChange={onValueChange} />);
+
+  const input = screen.getByRole("spinbutton");
+  await user.clear(input);
+  await user.type(input, "3.4{Enter}");
+
+  expect(onValueChange).toHaveBeenLastCalledWith(3);
+  expect((input as HTMLInputElement).value).toBe("3");
+});
+
+test("snaps to a non-integer step measured from min and stays within max", async () => {
+  const user = userEvent.setup();
+  const onValueChange = mock(() => {});
+
+  render(
+    <QuantityPicker defaultValue={1} min={0.5} max={2.2} step={0.5} onValueChange={onValueChange}>
+      <QuantityPickerLabel>Weight</QuantityPickerLabel>
+      <QuantityPickerControl>
+        <QuantityPickerDecrease />
+        <QuantityPickerInput />
+        <QuantityPickerIncrease />
+      </QuantityPickerControl>
+    </QuantityPicker>,
+  );
+
+  const input = screen.getByRole("spinbutton") as HTMLInputElement;
+  await user.clear(input);
+  await user.type(input, "1.3{Enter}");
+  expect(onValueChange).toHaveBeenLastCalledWith(1.5);
+  expect(input.value).toBe("1.5");
+
+  await user.clear(input);
+  await user.type(input, "9{Enter}");
+  expect(onValueChange).toHaveBeenLastCalledWith(2);
+  expect(input.value).toBe("2");
+});
+
 test("restores the current quantity when direct editing is cancelled", async () => {
   const user = userEvent.setup();
   render(<QuantityPickerFixture defaultValue={2} />);

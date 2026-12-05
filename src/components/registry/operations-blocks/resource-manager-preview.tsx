@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ResourceManager,
   ResourceManagerAction,
@@ -49,7 +49,12 @@ import {
   EmptyStateHeader,
   EmptyStateTitle,
 } from "@/components/ui/uai/empty-state";
-import { FormField, FormFieldInput, FormFieldLabel } from "@/components/ui/uai/form-field";
+import {
+  FormField,
+  FormFieldError,
+  FormFieldInput,
+  FormFieldLabel,
+} from "@/components/ui/uai/form-field";
 
 type Supplier = {
   id: string;
@@ -111,6 +116,8 @@ export function ResourceManagerPreview({
   const [showArchived, setShowArchived] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({ name: "", owner: "" });
+  const [nameError, setNameError] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
   const query = search.trim().toLowerCase();
   const visible = suppliers.filter(
     (supplier) =>
@@ -122,6 +129,11 @@ export function ResourceManagerPreview({
     setSuppliers((list) =>
       list.map((supplier) => (supplier.id === selected ? { ...supplier, ...patch } : supplier)),
     );
+  const edit = (next: { name: string; owner: string }) => {
+    setDraft(next);
+    setNameError(false);
+    setEditing(true);
+  };
   const inspect = (id: string) => {
     setSelected(id);
     setEditing(false);
@@ -134,8 +146,7 @@ export function ResourceManagerPreview({
       ...list,
     ]);
     setSelected(id);
-    setDraft({ name, owner: "Unassigned" });
-    setEditing(true);
+    edit({ name, owner: "Unassigned" });
   };
 
   return (
@@ -209,10 +220,7 @@ export function ResourceManagerPreview({
               {editing ? null : (
                 <ResourceManagerActions>
                   <ResourceManagerAction
-                    onClick={() => {
-                      setDraft({ name: current.name, owner: current.owner });
-                      setEditing(true);
-                    }}
+                    onClick={() => edit({ name: current.name, owner: current.owner })}
                   >
                     Edit
                   </ResourceManagerAction>
@@ -247,20 +255,32 @@ export function ResourceManagerPreview({
             </ResourceManagerInspectorHeader>
             {editing ? (
               <ResourceManagerForm
+                noValidate
                 onSubmit={(event) => {
                   event.preventDefault();
-                  update({ name: draft.name.trim() || current.name, owner: draft.owner });
+                  // Validate inline instead of the browser bubble: mark the field and focus it.
+                  if (!draft.name.trim()) {
+                    setNameError(true);
+                    nameRef.current?.focus();
+                    return;
+                  }
+                  update({ name: draft.name.trim(), owner: draft.owner });
                   setEditing(false);
                 }}
               >
                 <FormField
                   variant={variant === "compact" ? "compact" : "outlined"}
                   value={draft.name}
-                  onValueChange={(name) => setDraft((value) => ({ ...value, name }))}
+                  onValueChange={(name) => {
+                    setDraft((value) => ({ ...value, name }));
+                    if (name.trim()) setNameError(false);
+                  }}
                   required
+                  invalid={nameError}
                 >
                   <FormFieldLabel>Supplier name</FormFieldLabel>
-                  <FormFieldInput name="name" />
+                  <FormFieldInput ref={nameRef} name="name" />
+                  <FormFieldError>Enter a supplier name.</FormFieldError>
                 </FormField>
                 <FormField
                   variant={variant === "compact" ? "compact" : "outlined"}

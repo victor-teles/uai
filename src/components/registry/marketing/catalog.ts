@@ -12,6 +12,7 @@ export type MarketingItemId =
 export const marketingCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "announcement-bar",
+    keywords: ["banner", "top", "bar", "promo", "notice"],
     name: "Announcement Bar",
     category: "Marketing",
     icon: Megaphone,
@@ -87,6 +88,7 @@ export function AnnouncementBarPreview({ variant = "bar" }: { variant?: Announce
   },
   {
     id: "pricing-toggle",
+    keywords: ["monthly", "yearly", "billing", "switch"],
     name: "Pricing Toggle",
     category: "Marketing",
     icon: Repeat,
@@ -200,6 +202,7 @@ export function PricingTogglePreview({
   },
   {
     id: "testimonial-card",
+    keywords: ["review", "quote", "social", "proof"],
     name: "Testimonial Card",
     category: "Marketing",
     icon: Quote,
@@ -244,6 +247,7 @@ export function TestimonialCardPreview({ variant = "card" }: { variant?: Testimo
   },
   {
     id: "product-gallery",
+    keywords: ["image", "gallery", "carousel", "zoom", "lightbox"],
     name: "Product Gallery",
     category: "Marketing",
     icon: Images,
@@ -342,6 +346,7 @@ export function ProductGalleryPreview({
   },
   {
     id: "trust-panel",
+    keywords: ["logos", "social", "proof", "badges"],
     name: "Trust Panel",
     category: "Marketing",
     icon: BadgeCheck,
@@ -414,6 +419,7 @@ export function TrustPanelPreview({ variant = "card" }: { variant?: TrustPanelVa
   },
   {
     id: "newsletter-form",
+    keywords: ["email", "subscribe", "signup"],
     name: "Newsletter Form",
     category: "Marketing",
     icon: MailPlus,

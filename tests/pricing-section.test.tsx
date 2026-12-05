@@ -96,3 +96,13 @@ test("renders every variant and guards regions", () => {
     ),
   ).toThrow("PricingSectionPlanAction must be used within PricingSectionPlan");
 });
+
+test("centres the billing toggle under the header", () => {
+  const { container } = render(<Fixture />);
+  const header = container.querySelector('[data-slot="pricing-section-header"]');
+  const list = container.querySelector('[data-slot="pricing-toggle-list"]');
+  expect(list?.parentElement === header).toBe(true);
+  // The toggle ships justify-self-start for standalone use; the header must override it.
+  expect(list?.className).toContain("justify-self-start");
+  expect(header?.className).toContain("*:data-[slot=pricing-toggle-list]:justify-self-center");
+});

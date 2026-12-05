@@ -237,7 +237,9 @@ export function AttachmentError({ className, children, ...props }: ComponentProp
       role="alert"
       data-slot="attachment-error"
       className={cn(
-        "truncate",
+        // The error carries the recovery step, so it wraps instead of cutting it off. The chip
+        // stays one line to keep its pill shape.
+        context.variant === "chip" ? "truncate" : "line-clamp-2 break-words",
         dangerText,
         context.variant === "chip" ? "text-[11px]/4" : "text-[11.5px]/4",
         className,

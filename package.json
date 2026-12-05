@@ -13,9 +13,9 @@
   },
   "type": "module",
   "scripts": {
-    "build": "bun run registry:build && next build --webpack",
-    "build:workers": "bun run registry:build && UAI_STATIC_EXPORT=1 next build --webpack && bun scripts/workers-export.ts",
-    "dev": "bun run registry:build && next dev --webpack",
+    "build": "bun run registry:build && bun run thumbs:build && next build --webpack",
+    "build:workers": "bun run registry:build && bun run thumbs:build && UAI_STATIC_EXPORT=1 next build --webpack && bun scripts/workers-export.ts",
+    "dev": "bun run registry:build && bun run thumbs:build && next dev --webpack",
     "format": "biome format --write .",
     "lint": "biome check .",
     "registry:build": "bun run registry:index && shadcn build registry.json",
@@ -30,6 +30,7 @@
     "test": "bun run registry:build && bun test",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps chromium",
+    "thumbs:build": "bun scripts/catalog-thumbs.ts",
     "typecheck": "bun run registry:index && next typegen && tsc --noEmit"
   },
   "dependencies": {
@@ -66,6 +67,7 @@
     "@types/react-dom": "^19.2.4",
     "postcss": "^8.5.25",
     "shadcn": "latest",
+    "sharp": "0.35.3",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3"
   }

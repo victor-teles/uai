@@ -98,3 +98,11 @@ test("preview shows every place the chip counts after the error is retried", () 
   expect(screen.getByText(/· 3 cafés/)).toBeTruthy();
   expect(container.querySelectorAll('[data-slot="map-marker"]')).toHaveLength(3);
 });
+
+test("preview popover stays clear of the controls column on narrow frames", () => {
+  const { container } = render(<MapFramePreview />);
+  expect(container.querySelector('[data-slot="map-frame"]')?.className).toContain("@container");
+  const popover = container.querySelector<HTMLElement>("#place-bene");
+  // Café Bené sits at 40% and grows right: it may use 60% of the frame minus the 56px controls inset.
+  expect(popover?.style.maxWidth).toBe("calc(0.6 * 100cqw - 26px)");
+});

@@ -81,37 +81,37 @@ function Brand({ onClick }: { onClick: (event: MouseEvent<HTMLAnchorElement>) =>
   );
 }
 
-function folderName(category: string) {
-  return category.toLowerCase().replace(/\s+/g, "-");
-}
-
 function findGroup(pathname: string) {
   return registryGroups.find((group) =>
     group.items.some((item) => pathname === `/components/${item.id}`),
-  )?.category;
+  );
 }
 
 function Breadcrumbs({ pathname }: { pathname: string }) {
   const id = pathname.startsWith("/components/") ? pathname.slice("/components/".length) : null;
   const item = id ? findRegistryItem(id) : undefined;
-  const trail = item
-    ? [folderName(item.category), `${item.id}.tsx`]
-    : [pathname === "/theming" ? "theming" : "overview"];
+  const group = item ? findGroup(pathname) : undefined;
+
+  if (!item || !group) {
+    return (
+      <p className="uai-site-crumbs">
+        <span aria-current="page">{pathname === "/theming" ? "theming" : "overview"}</span>
+      </p>
+    );
+  }
 
   return (
     <p className="uai-site-crumbs">
-      {trail.map((segment, index) => (
-        <span key={segment} aria-current={index === trail.length - 1 ? "page" : undefined}>
-          {segment}
-        </span>
-      ))}
+      {/* The folder opens the overview filtered to its category. */}
+      <Link href={`/?category=${group.slug}`}>{group.slug}</Link>
+      <span aria-current="page">{item.id}.tsx</span>
     </p>
   );
 }
 
 function SidebarNav({ pathname }: { pathname: string }) {
   const navRef = useRef<HTMLElement>(null);
-  const currentGroup = findGroup(pathname);
+  const currentGroup = findGroup(pathname)?.slug;
   const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(
     () => new Set(currentGroup ? [currentGroup] : []),
   );
@@ -133,10 +133,10 @@ function SidebarNav({ pathname }: { pathname: string }) {
     nav.scrollTop = active.offsetTop - nav.offsetTop - (nav.clientHeight - active.offsetHeight) / 2;
   }, [pathname]);
 
-  const toggleGroup = (category: string) =>
+  const toggleGroup = (slug: string) =>
     setOpenGroups((groups) => {
       const nextGroups = new Set(groups);
-      if (!nextGroups.delete(category)) nextGroups.add(category);
+      if (!nextGroups.delete(slug)) nextGroups.add(slug);
       return nextGroups;
     });
 
@@ -159,24 +159,20 @@ function SidebarNav({ pathname }: { pathname: string }) {
         theming
       </Link>
       {registryGroups.map((group) => {
-        const open = openGroups.has(group.category);
-        const listId = `uai-nav-${folderName(group.category)}`;
+        const open = openGroups.has(group.slug);
+        const listId = `uai-nav-${group.slug}`;
         return (
-          <section
-            key={group.category}
-            className="uai-site-nav__group"
-            data-open={open || undefined}
-          >
+          <section key={group.slug} className="uai-site-nav__group" data-open={open || undefined}>
             <button
               type="button"
               className="uai-site-nav__folder"
               aria-expanded={open}
               aria-controls={listId}
-              onClick={() => toggleGroup(group.category)}
+              onClick={() => toggleGroup(group.slug)}
             >
               <ChevronRight aria-hidden="true" className="uai-site-nav__chevron" />
               <Folder aria-hidden="true" />
-              {folderName(group.category)}
+              {group.slug}
               <span className="uai-site-nav__count">{group.items.length}</span>
             </button>
             <ul id={listId} hidden={!open}>
@@ -211,7 +207,7 @@ function SearchButton({ onOpen }: { onOpen: () => void }) {
   return (
     <button type="button" className="uai-site-search" aria-keyshortcuts="Meta+K /" onClick={onOpen}>
       <Search aria-hidden="true" />
-      <span>Jump to…</span>
+      <span>Search…</span>
       <kbd>⌘K</kbd>
     </button>
   );

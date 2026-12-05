@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import {
@@ -8,6 +8,7 @@ import {
   SignUpCardBody,
   SignUpCardCheckbox,
   SignUpCardConsent,
+  SignUpCardConsentMessage,
   SignUpCardDescription,
   SignUpCardDivider,
   SignUpCardError,
@@ -76,6 +77,7 @@ function SignUpCardFixture({
             <SignUpCardCheckbox name="terms" required />
             <span>I agree to the Terms.</span>
           </SignUpCardConsent>
+          <SignUpCardConsentMessage>Accept the Terms to continue.</SignUpCardConsentMessage>
           <SignUpCardError>We could not create your account. Review the fields.</SignUpCardError>
           <SignUpCardSubmit />
         </SignUpCardFields>
@@ -202,4 +204,32 @@ test("compound sign-up children require their matching root", () => {
       </SignUpCard>,
     ),
   ).toThrow("SignUpCardCheckbox must be used within SignUpCardConsent");
+});
+
+test("an unchecked required consent marks the visible checkbox invalid and focuses it", async () => {
+  const user = userEvent.setup();
+  render(<SignUpCardFixture />);
+  const checkbox = screen.getByRole("checkbox");
+  const hidden = document.querySelector<HTMLInputElement>(
+    'input[type="checkbox"][aria-hidden="true"]',
+  );
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(checkbox.getAttribute("aria-invalid")).toBeNull();
+
+  // Native validation fires `invalid` on Radix's hidden input, which a submit attempt reports.
+  const event = new Event("invalid", { cancelable: true });
+  act(() => {
+    hidden?.dispatchEvent(event);
+  });
+
+  expect(event.defaultPrevented).toBe(true);
+  const message = screen.getByRole("alert");
+  expect(message.textContent).toBe("Accept the Terms to continue.");
+  expect(checkbox.getAttribute("aria-invalid")).toBe("true");
+  expect(checkbox.getAttribute("aria-describedby")).toBe(message.id);
+  expect(document.activeElement).toBe(checkbox);
+
+  await user.click(checkbox);
+  expect(checkbox.getAttribute("aria-invalid")).toBeNull();
+  expect(screen.queryByRole("alert")).toBeNull();
 });

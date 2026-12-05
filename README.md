@@ -128,8 +128,8 @@ bun run dev
 ```
 
 Open `http://localhost:3000` for the overview. Every registry item has its own page
-at `/components/<name>`. Press ⌘K or `/` to search. Generated registry documents are
-available under `/r`.
+at `/components/<name>`. Search the catalog on the overview, or press ⌘K or `/` on
+any page. Generated registry documents are available under `/r`.
 
 For AI tools, `/llms.txt` indexes every item, `/llms-full.txt` holds the full text,
 and `/components/<name>.md` serves one item as Markdown with its install command,
@@ -202,7 +202,8 @@ export for Cloudflare Workers; see `docs/cloudflare-workers.md`.
 3. Add the catalog entry, the live preview (`<name>-preview.tsx`), and its preview
    entry (`<name>-entry.tsx`) in the matching group folder under
    `src/components/registry/<group>`. The catalog entry's `usage` must equal the
-   preview file.
+   preview file, and its `keywords` list the words people search for when they need
+   the item.
 4. Run the validation suite.
 
 Don't write item counts anywhere: the site derives them from the catalog. See

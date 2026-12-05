@@ -12,6 +12,7 @@ export type MapsItemId =
 export const mapsCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "map-frame",
+    keywords: ["map", "mapa", "mapbox", "leaflet"],
     name: "Map Frame",
     category: "Maps",
     icon: MapIcon,
@@ -90,6 +91,22 @@ const pop = "cubic-bezier(0.16, 1, 0.3, 1)";
 const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 const canAnimate = (el: HTMLElement | null): el is HTMLElement => typeof el?.animate === "function";
 
+/** Clear room on the right edge of the frame for the map controls column. */
+const controlsInset = 56;
+/** How far the popover's edge sits past the marker's centre: half the marker plus the 14px offset. */
+const anchorOffset = 30;
+
+/**
+ * Narrows the popover on small frames so it ends left of the controls (start) or inside the frame
+ * (end). \`100cqw\` is the frame's width, so every control stays tappable at any size.
+ */
+function popoverMaxWidth({ left, align }: Place) {
+  const x = Number.parseFloat(left) / 100;
+  return align === "start"
+    ? \`calc(\${1 - x} * 100cqw - \${controlsInset - anchorOffset}px)\`
+    : \`calc(\${x} * 100cqw + \${anchorOffset - 8}px)\`;
+}
+
 /** The overlay surface: a translucent popover layer with a strong ring and a soft shadow. */
 const floating =
   "bg-[color-mix(in_oklab,var(--popover)_92%,transparent)] shadow-[0_0_0_1px_var(--border-strong),0_10px_28px_oklch(0_0_0/0.12)] backdrop-blur-[12px] dark:shadow-[0_0_0_1px_var(--border-strong),0_10px_28px_oklch(0_0_0/0.42)]";
@@ -137,6 +154,7 @@ function PlacePopover({
       id={\`place-\${place.id}\`}
       role="group"
       aria-labelledby={titleId}
+      style={{ maxWidth: popoverMaxWidth(place) }}
       className={\`absolute bottom-[calc(100%+10px)] z-30 grid w-59 gap-1.5 rounded-xl p-3 text-left \${floating} after:absolute after:-bottom-1.5 after:size-3 after:rotate-45 after:rounded-br-[2px] after:bg-popover after:shadow-[1px_1px_0_0_var(--border-strong)] \${
         place.align === "start"
           ? "-left-[14px] origin-[30px_calc(100%+6px)] after:left-6"
@@ -155,17 +173,18 @@ function PlacePopover({
           {place.status.label}
         </span>
       </div>
-      <p className="m-0 flex flex-wrap gap-x-1.5 text-[12px]/4 text-muted-foreground tabular-nums">
-        {place.meta.map((part, index) => (
-          <span key={part}>
-            {index > 0 && (
-              <span aria-hidden="true" className="me-1.5">
-                ·
-              </span>
-            )}
-            {part}
-          </span>
-        ))}
+      {/* Each part leads with a 12px separator; the -ms-3 row clips the one that starts a line. */}
+      <p className="m-0 overflow-hidden text-[12px]/4 text-muted-foreground tabular-nums">
+        <span className="-ms-3 flex flex-wrap">
+          {place.meta.map((part) => (
+            <span
+              key={part}
+              className="before:inline-block before:w-3 before:text-center before:content-['·'_/_'']"
+            >
+              {part}
+            </span>
+          ))}
+        </span>
       </p>
     </div>
   );
@@ -206,6 +225,7 @@ export function MapFramePreview({
     <MapFrame
       variant={variant}
       aria-label="Cafés in Savassi, Belo Horizonte"
+      className="@container"
       busy={state === "loading"}
       style={{ height: 340 }}
       onKeyDown={(event) => {
@@ -326,6 +346,7 @@ export function MapFramePreview({
   },
   {
     id: "map-controls",
+    keywords: ["zoom", "locate", "compass", "map"],
     name: "Map Controls",
     category: "Maps",
     icon: ZoomIn,
@@ -398,6 +419,7 @@ export function MapControlsPreview({ variant = "stacked" }: { variant?: MapContr
   },
   {
     id: "map-marker",
+    keywords: ["pin", "marker", "cluster", "map"],
     name: "Map Marker",
     category: "Maps",
     icon: MapPin,
@@ -520,6 +542,7 @@ export function MapMarkerPreview({ variant = "pin" }: { variant?: MapMarkerVaria
   },
   {
     id: "map-legend",
+    keywords: ["legend", "layers", "map"],
     name: "Map Legend",
     category: "Maps",
     icon: Layers,
@@ -606,6 +629,7 @@ export function MapLegendPreview({ variant = "card" }: { variant?: MapLegendVari
   },
   {
     id: "place-card",
+    keywords: ["place", "location", "poi", "map"],
     name: "Place Card",
     category: "Maps",
     icon: Store,
@@ -744,6 +768,7 @@ export function PlaceCardPreview({ variant = "card" }: { variant?: PlaceCardVari
   },
   {
     id: "route-summary",
+    keywords: ["directions", "route", "navigation", "map"],
     name: "Route Summary",
     category: "Maps",
     icon: Route,

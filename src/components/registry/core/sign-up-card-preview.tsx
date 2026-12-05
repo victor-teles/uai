@@ -7,6 +7,7 @@ import {
   SignUpCardBody,
   SignUpCardCheckbox,
   SignUpCardConsent,
+  SignUpCardConsentMessage,
   SignUpCardDescription,
   SignUpCardDivider,
   SignUpCardError,
@@ -148,12 +149,15 @@ export function SignUpCardPreview({ variant = "card" }: { variant?: SignUpCardVa
                 ) : null}
               </SignUpCardField>
               <SignUpCardConsent>
-                <SignUpCardCheckbox name="terms" defaultChecked required />
+                <SignUpCardCheckbox name="terms" required />
                 <span>
                   I agree to the <a href="#terms">Terms</a> and{" "}
                   <a href="#privacy">Privacy Policy</a>.
                 </span>
               </SignUpCardConsent>
+              <SignUpCardConsentMessage>
+                Accept the Terms and Privacy Policy to create your account.
+              </SignUpCardConsentMessage>
               <SignUpCardError>
                 We could not create your account. Review the password and try again.
               </SignUpCardError>

@@ -40,7 +40,9 @@ bun run test:e2e:install    # once, for the browser checks
    and `dev` run first); it is git-ignored, so never edit it.
 6. **Catalog and preview.** In `src/components/registry/<group>/`, add
    `<name>-preview.tsx`, a catalog entry in that group's `catalog.ts` whose `usage`
-   is the exact text of the preview file, and `<name>-entry.tsx`, which exports the
+   is the exact text of the preview file and whose `keywords` list the words people
+   search for when they need it (`login`, `otp`, `pagamento`) but that its name does
+   not contain, and `<name>-entry.tsx`, which exports the
    item's preview `entry`: a `variantControl(...)` built from the variants constant so
    every variant can be selected on the page, and a `render` that stages the preview
    (usually `SpecimenStage` with the group's label and a `maxWidth`). The site finds
@@ -49,7 +51,9 @@ bun run test:e2e:install    # once, for the browser checks
    extend the group's registry test.
 8. **Share image.** With a production server running, `bun run og:capture <name>`
    writes `src/assets/og/<name>-dark.png`, `<name>-light.png`, and `<name>.json`.
-   Commit all three.
+   Commit all three. The catalog thumbnail on the overview is built from the two PNGs
+   by `bun run thumbs:build`, which `build` and `dev` run; `public/thumbs` is
+   git-ignored.
 
 ### Works on Base UI and Radix
 

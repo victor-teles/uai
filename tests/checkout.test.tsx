@@ -1,6 +1,7 @@
 import { expect, mock, test } from "bun:test";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { FormFieldError, FormFieldInput, FormFieldLabel } from "@/components/ui/uai/form-field";
 import { StatusBannerTitle } from "@/components/ui/uai/status-banner";
 import {
   CHECKOUT_VARIANTS,
@@ -8,6 +9,7 @@ import {
   CheckoutConfirmation,
   CheckoutConfirmationTitle,
   CheckoutError,
+  CheckoutField,
   CheckoutMain,
   CheckoutPayment,
   CheckoutPlaceOrder,
@@ -100,7 +102,80 @@ test("validates each step, advances with focus, and lets completed steps be edit
   expect(screen.getByRole("heading", { name: /^Contact/ }).textContent).toBe("Contact, complete");
   await user.click(screen.getByRole("button", { name: "Edit" }));
   expect(document.activeElement?.textContent).toBe("Contact");
-  expect(screen.getByLabelText("Email")).toBeTruthy();
+  expect((screen.getByLabelText("Email") as HTMLInputElement).value).toBe("rosa@example.com");
+});
+
+function FieldFixture() {
+  return (
+    <Checkout steps={["contact", "delivery"]}>
+      <CheckoutMain>
+        <CheckoutSection value="contact">
+          <CheckoutSectionHeader>
+            <CheckoutSectionTitle>Contact</CheckoutSectionTitle>
+            <CheckoutSectionEdit />
+          </CheckoutSectionHeader>
+          <CheckoutSectionForm>
+            <CheckoutField required>
+              <FormFieldLabel>Email</FormFieldLabel>
+              <FormFieldInput name="email" type="email" />
+              <FormFieldError>Enter an email address, like rosa@example.com.</FormFieldError>
+            </CheckoutField>
+            <CheckoutField required>
+              <FormFieldLabel>Phone</FormFieldLabel>
+              <FormFieldInput name="phone" />
+              <FormFieldError>Enter a phone number.</FormFieldError>
+            </CheckoutField>
+            <CheckoutSectionContinue />
+          </CheckoutSectionForm>
+        </CheckoutSection>
+        <CheckoutSection value="delivery">
+          <CheckoutSectionHeader>
+            <CheckoutSectionTitle>Delivery</CheckoutSectionTitle>
+          </CheckoutSectionHeader>
+          <CheckoutSectionForm>
+            <CheckoutSectionContinue />
+          </CheckoutSectionForm>
+        </CheckoutSection>
+      </CheckoutMain>
+    </Checkout>
+  );
+}
+
+test("shows inline errors, marks fields invalid, and focuses the first one", async () => {
+  const user = userEvent.setup();
+  render(<FieldFixture />);
+  const email = screen.getByRole("textbox", { name: /Email/ }) as HTMLInputElement;
+  const phone = screen.getByRole("textbox", { name: /Phone/ }) as HTMLInputElement;
+  expect(email.closest("form")?.noValidate).toBe(true);
+  expect(email.getAttribute("aria-invalid")).toBeNull();
+
+  await user.click(screen.getByRole("button", { name: "Continue" }));
+  expect(email.getAttribute("aria-invalid")).toBe("true");
+  expect(phone.getAttribute("aria-invalid")).toBe("true");
+  expect(document.activeElement).toBe(email);
+  const error = screen.getByText("Enter an email address, like rosa@example.com.");
+  expect(email.getAttribute("aria-describedby")?.split(" ")).toContain(error.id);
+
+  await user.type(email, "rosa@");
+  await user.type(phone, "555 0100");
+  expect(phone.getAttribute("aria-invalid")).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Continue" }));
+  expect(email.getAttribute("aria-invalid")).toBe("true");
+  expect(document.activeElement).toBe(email);
+
+  await user.type(email, "example.com");
+  expect(email.getAttribute("aria-invalid")).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Continue" }));
+  expect(document.activeElement?.textContent).toBe("Delivery");
+  expect(() =>
+    render(
+      <Checkout steps={steps}>
+        <CheckoutSection value="contact">
+          <CheckoutField />
+        </CheckoutSection>
+      </Checkout>,
+    ),
+  ).toThrow("CheckoutField must be used within CheckoutSectionForm");
 });
 
 test("shows an error when placing fails, then confirms and focuses the confirmation", async () => {

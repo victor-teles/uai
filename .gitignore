@@ -12,6 +12,8 @@ dist
 out
 # registry documents, rebuilt by `bun run registry:build` (dev, test, and build run it)
 /public/r/
+# catalog thumbnails, rebuilt by `bun run thumbs:build` (dev and build run it)
+/public/thumbs/
 dist
 *.tgz
 

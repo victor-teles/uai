@@ -50,13 +50,19 @@ function quantityPickerChrome(variant: QuantityPickerVariant) {
   };
 }
 
-function normalizeQuantity(value: number, min: number, max: number) {
+function roundQuantity(value: number) {
+  return Number(value.toFixed(10));
+}
+
+function normalizeQuantity(value: number, min: number, max: number, step: number) {
   if (!Number.isFinite(value)) return min;
-  return Math.min(Math.max(value, min), max);
+  const clamped = Math.min(Math.max(value, min), max);
+  const snapped = roundQuantity(min + Math.round(roundQuantity((clamped - min) / step)) * step);
+  return snapped > max ? roundQuantity(snapped - step) : snapped;
 }
 
 function addQuantity(value: number, delta: number) {
-  return Number((value + delta).toFixed(10));
+  return roundQuantity(value + delta);
 }
 
 function validateQuantityRange(min: number, max: number, step: number) {
@@ -121,9 +127,9 @@ export function QuantityPicker({
   const messageId = useId();
   const chrome = quantityPickerChrome(variant);
   const [internalValue, setInternalValue] = useState(() =>
-    normalizeQuantity(defaultValue, min, max),
+    normalizeQuantity(defaultValue, min, max, step),
   );
-  const quantity = normalizeQuantity(value ?? internalValue, min, max);
+  const quantity = normalizeQuantity(value ?? internalValue, min, max, step);
   const [draft, setDraft] = useState(String(quantity));
   const [editing, setEditing] = useState(false);
 
@@ -132,7 +138,7 @@ export function QuantityPicker({
   }, [editing, quantity]);
 
   const setQuantity = (nextValue: number) => {
-    const normalizedValue = normalizeQuantity(nextValue, min, max);
+    const normalizedValue = normalizeQuantity(nextValue, min, max, step);
     setDraft(String(normalizedValue));
     if (value === undefined) setInternalValue(normalizedValue);
     if (normalizedValue !== quantity) onValueChange?.(normalizedValue);

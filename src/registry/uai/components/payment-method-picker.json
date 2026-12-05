@@ -1,0 +1,21 @@
+{
+  "name": "payment-method-picker",
+  "type": "registry:ui",
+  "title": "Payment Method Picker",
+  "description": "Choose between Pix, card, and boleto with per-method discounts, totals, unavailable reasons, and the matching panel, in cards, list, and tabs variants.",
+  "dependencies": ["class-variance-authority"],
+  "registryDependencies": [
+    "badge",
+    "toggle",
+    "https://uaiblocks.dev/r/uai-theme.json",
+    "https://uaiblocks.dev/r/uai-utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/registry/uai/components/payment-method-picker.tsx",
+      "type": "registry:ui",
+      "target": "@ui/uai/payment-method-picker.tsx"
+    }
+  ],
+  "categories": ["brazil", "commerce", "checkout"]
+}

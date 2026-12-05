@@ -137,6 +137,8 @@ export function CodeVerification({
         return;
       }
       setStatus(result);
+      // An expired code can only be replaced, so the resend wait no longer applies.
+      if (result === "expired") setRemaining(0);
     } catch {
       setStatus("invalid");
     }

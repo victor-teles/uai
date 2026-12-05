@@ -23,6 +23,7 @@ export type MarketingBlocksItemId =
 export const marketingBlocksCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "hero-section",
+    keywords: ["landing", "hero", "header", "banner"],
     name: "Hero Section",
     category: "Marketing",
     icon: PanelsTopLeft,
@@ -262,6 +263,7 @@ export function HeroSectionPreview({ variant = "split" }: { variant?: HeroSectio
   },
   {
     id: "feature-showcase",
+    keywords: ["features", "landing", "benefits"],
     name: "Feature Showcase",
     category: "Marketing",
     icon: LayoutList,
@@ -386,6 +388,7 @@ export function FeatureShowcasePreview({
   },
   {
     id: "pricing-section",
+    keywords: ["pricing", "plans", "landing", "precos"],
     name: "Pricing Section",
     category: "Marketing",
     icon: BadgeDollarSign,
@@ -517,6 +520,7 @@ export function PricingSectionPreview({ variant = "cards" }: { variant?: Pricing
   },
   {
     id: "testimonials-section",
+    keywords: ["reviews", "social", "proof", "quotes"],
     name: "Testimonials Section",
     category: "Marketing",
     icon: MessagesSquare,
@@ -625,6 +629,7 @@ export function TestimonialsSectionPreview({
   },
   {
     id: "faq-section",
+    keywords: ["faq", "accordion", "questions"],
     name: "FAQ Section",
     category: "Marketing",
     icon: CircleHelp,
@@ -723,6 +728,7 @@ export function FaqSectionPreview({ variant = "list" }: { variant?: FaqSectionVa
   },
   {
     id: "call-to-action",
+    keywords: ["cta", "banner", "landing"],
     name: "Call to Action",
     category: "Marketing",
     icon: MousePointerClick,
@@ -771,6 +777,7 @@ export function CallToActionPreview({ variant = "banner" }: { variant?: CallToAc
   },
   {
     id: "waitlist-section",
+    keywords: ["waitlist", "signup", "early", "access"],
     name: "Waitlist Section",
     category: "Marketing",
     icon: ListPlus,
@@ -881,6 +888,7 @@ export function WaitlistSectionPreview({
   },
   {
     id: "contact-section",
+    keywords: ["contact", "form", "support"],
     name: "Contact Section",
     category: "Marketing",
     icon: Contact,
@@ -896,6 +904,8 @@ import {
   ContactSectionError,
   ContactSectionExpectation,
   ContactSectionExpectations,
+  ContactSectionField,
+  ContactSectionFieldError,
   ContactSectionFields,
   ContactSectionForm,
   ContactSectionHeader,
@@ -911,12 +921,7 @@ import {
   ContactSectionTitle,
   type ContactSectionVariant,
 } from "@/components/uai/contact-section";
-import {
-  FormField,
-  FormFieldInput,
-  FormFieldLabel,
-  FormFieldTextarea,
-} from "@/components/ui/uai/form-field";
+import { FormFieldInput, FormFieldLabel, FormFieldTextarea } from "@/components/ui/uai/form-field";
 import { StatusBannerDescription, StatusBannerTitle } from "@/components/ui/uai/status-banner";
 
 async function send(data: FormData) {
@@ -973,18 +978,21 @@ export function ContactSectionPreview({ variant = "split" }: { variant?: Contact
       </ContactSectionDetails>
       <ContactSectionForm onSend={send} aria-label="Send the team a message">
         <ContactSectionFields>
-          <FormField required>
+          <ContactSectionField required>
             <FormFieldLabel>Name</FormFieldLabel>
             <FormFieldInput name="name" autoComplete="name" />
-          </FormField>
-          <FormField required>
+            <ContactSectionFieldError />
+          </ContactSectionField>
+          <ContactSectionField required>
             <FormFieldLabel>Work email</FormFieldLabel>
             <FormFieldInput name="email" type="email" autoComplete="email" />
-          </FormField>
-          <FormField required>
+            <ContactSectionFieldError />
+          </ContactSectionField>
+          <ContactSectionField required>
             <FormFieldLabel>How can we help?</FormFieldLabel>
             <FormFieldTextarea name="message" rows={4} />
-          </FormField>
+            <ContactSectionFieldError />
+          </ContactSectionField>
           <ContactSectionExpectations aria-label="What happens next">
             <ContactSectionExpectation>
               A support specialist replies by email.
@@ -1015,7 +1023,7 @@ export function ContactSectionPreview({ variant = "split" }: { variant?: Contact
 `,
     accessibility: [
       "Availability is stated in text; the status dot is decorative.",
-      "Required fields are validated natively before sending, and the submit stays focusable while pending with aria-disabled.",
+      "Invalid fields get aria-invalid and an inline message tied by aria-describedby, and the first one takes focus; the submit stays focusable while pending with aria-disabled.",
       "Success and failure render as Status Banners: success is a polite status, failure is an alert.",
     ],
   },

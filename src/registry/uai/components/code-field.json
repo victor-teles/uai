@@ -1,0 +1,21 @@
+{
+  "name": "code-field",
+  "type": "registry:ui",
+  "title": "Code Field",
+  "description": "One-time code cells with paste, SMS autofill, arrow and Backspace movement, and an invalid shake.",
+  "dependencies": ["class-variance-authority", "lucide-react"],
+  "registryDependencies": [
+    "input",
+    "label",
+    "https://uaiblocks.dev/r/uai-theme.json",
+    "https://uaiblocks.dev/r/uai-utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/registry/uai/components/code-field.tsx",
+      "type": "registry:ui",
+      "target": "@ui/uai/code-field.tsx"
+    }
+  ],
+  "categories": ["forms"]
+}
