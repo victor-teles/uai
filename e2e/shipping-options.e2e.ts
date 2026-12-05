@@ -30,10 +30,11 @@ test.describe("shipping options", () => {
 
     await typeCep(page, "30130110");
     await expect(preview.locator('[data-slot="shipping-options-skeleton"]')).toBeVisible();
-    await expect(preview.locator('[data-slot="shipping-options"]')).toHaveAttribute(
-      "aria-busy",
-      "true",
-    );
+    await expect(
+      preview
+        .locator('[data-slot="shipping-options-skeleton"]')
+        .locator("xpath=ancestor::*[@aria-busy='true'][1]"),
+    ).toHaveCount(1);
     await expect(group.getByRole("radio", { name: "Retirar na loja" })).toBeVisible();
     await expect(expressa).not.toHaveAttribute("aria-disabled", "true");
     await expect(preview.locator(STATUS)).toHaveText("4 opções de entrega.");
