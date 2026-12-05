@@ -504,8 +504,11 @@ export function SiteHeaderMenu({
         }}
         onBlur={(event) => {
           onBlur?.(event);
-          if (open && !event.currentTarget.contains(event.relatedTarget as Node | null))
-            context.setValue(null);
+          // Only focus moving to another element closes the menu. A press on a label or padding
+          // inside the panel blurs to the body (no related target); presses outside the header
+          // are handled by the root's pointerdown listener.
+          const next = event.relatedTarget as Node | null;
+          if (open && next && !event.currentTarget.contains(next)) context.setValue(null);
         }}
       >
         {children}

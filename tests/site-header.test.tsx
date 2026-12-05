@@ -179,6 +179,17 @@ test("following a link or pressing outside closes the menu", async () => {
   expect(trigger().getAttribute("aria-expanded")).toBe("false");
 });
 
+test("a press on a group label keeps the menu open, and tabbing out closes it", async () => {
+  const user = userEvent.setup();
+  render(<Fixture />);
+  await user.click(trigger());
+  await user.click(within(panel()).getByText("Platform"));
+  expect(trigger().getAttribute("aria-expanded")).toBe("true");
+  within(panel()).getByRole("link", { name: "Customer updates" }).focus();
+  await user.tab();
+  expect(trigger().getAttribute("aria-expanded")).toBe("false");
+});
+
 test("hover opens after the pointer rests and closes after it leaves", async () => {
   render(<Fixture />);
   const menu = trigger().closest("li") as HTMLElement;
