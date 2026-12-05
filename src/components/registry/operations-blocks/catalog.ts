@@ -21,6 +21,7 @@ export type OperationsBlocksItemId =
 export const operationsBlocksCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "resource-manager",
+    keywords: ["crud", "list", "admin", "records"],
     name: "Resource Manager",
     category: "Operations",
     icon: Database,
@@ -366,6 +367,7 @@ export function ResourceManagerPreview({
   },
   {
     id: "data-explorer",
+    keywords: ["query", "sql", "table", "data"],
     name: "Data Explorer",
     category: "Operations",
     icon: Telescope,
@@ -595,6 +597,7 @@ export function DataExplorerPreview({ variant = "workbench" }: { variant?: DataE
   },
   {
     id: "import-workflow",
+    keywords: ["csv", "import", "upload", "mapping"],
     name: "Import Workflow",
     category: "Operations",
     icon: FileInput,
@@ -867,6 +870,7 @@ export function ImportWorkflowPreview({ variant = "wizard" }: { variant?: Import
   },
   {
     id: "approval-queue",
+    keywords: ["approvals", "review", "queue"],
     name: "Approval Queue",
     category: "Operations",
     icon: ListChecks,
@@ -1128,6 +1132,7 @@ export function ApprovalQueuePreview({ variant = "grouped" }: { variant?: Approv
   },
   {
     id: "audit-log-viewer",
+    keywords: ["audit", "log", "history"],
     name: "Audit Log Viewer",
     category: "Operations",
     icon: FileClock,
@@ -1379,6 +1384,7 @@ export function AuditLogViewerPreview({
   },
   {
     id: "incident-dashboard",
+    keywords: ["status", "incident", "on-call"],
     name: "Incident Dashboard",
     category: "Operations",
     icon: Siren,
@@ -1623,6 +1629,7 @@ export function IncidentDashboardPreview({
   },
   {
     id: "report-builder",
+    keywords: ["reports", "charts", "analytics"],
     name: "Report Builder",
     category: "Operations",
     icon: ChartColumn,

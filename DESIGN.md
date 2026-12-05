@@ -346,6 +346,7 @@ The distributed components keep their own language: warm graphite, soft medium-w
 **Key Characteristics:**
 
 - A full-width shell: a 48px top bar, a 248px file-tree sidebar, and the page. Solid 1px hairlines divide the regions.
+- The overview is the catalog: one search field that matches needs as well as names, a category filter, and a card with a thumbnail for every item, right under the intro.
 - One URL per registry item (`/components/<id>`), numbered in reading order with previous and next links.
 - Component pages pair a ruled canvas with crop marks and a sticky inspector holding the title, install command, anatomy, and accessibility checks. The variant switch floats over the bottom of the canvas.
 - Lime is site-only: the brand tile, the install pill, the active variant, the active file marker, and focus. Installed components keep accent blue for their single primary action.
@@ -426,7 +427,7 @@ The theme also ships `ease-out-quint`, the `shimmer-text` utility for live label
 
 ## Layout
 
-The desktop shell is full width. A sticky 48px top bar holds the brand tile, a mono breadcrumb (`forms / prompt-composer.tsx`), the ⌘K search pill, and the theme toggle. Below it, a 248px sticky sidebar holds the file tree, and the page fills the rest.
+The desktop shell is full width. A sticky 48px top bar holds the brand tile, a mono breadcrumb (`forms / prompt-composer.tsx`, where the category links to the catalog filtered to it), the ⌘K search pill, and the theme toggle. Below it, a 248px sticky sidebar holds the file tree, and the page fills the rest.
 
 Component pages are a workbench that fills the viewport like an editor: the workspace column on the left and a 316px inspector on the right. Each pane scrolls on its own; the page itself does not scroll on desktop.
 
@@ -434,7 +435,9 @@ Component pages are a workbench that fills the viewport like an editor: the work
 - **Inspector:** The header (eyebrow, title, description), then Install (with an "Install manually" link that jumps to the dock panel), Anatomy (Composes for blocks), and Accessibility sections, and the previous/next pager at the bottom.
 - **Resizing:** The sidebar (200–420px), the inspector (260–560px), and the dock (120–960px, always leaving 200px of canvas) resize from handles on their edges. Sizes persist per browser.
 
-The overview and Theming pages use a 1040px document column with 48px top padding: the overview intro, a live scene, "Best of Uai", and a grid of cards for every item, grouped by category.
+The overview and Theming pages use a 1040px document column with 48px top padding: the overview intro, the catalog, a live scene, and "Best of Uai". The catalog comes first because the page's job is finding an item; the scene and the featured tiles follow it under a hairline.
+
+The catalog is a search field, a row of category pills, a result count, and a grid of cards. With no filter the cards are grouped by category under Section headings, in the same order as the file tree. Choosing a category or typing a query replaces the groups with one flat list, ranked best match first for a query. The query and the category live in the URL (`/?category=forms&q=upload`), so a filtered catalog can be linked and reloaded. Only the search field sticks under the top bar while the grid scrolls.
 
 The live scene ("One request, whole product") runs one request through four real components on a 600px ruled stage: Prompt Composer types "Charge order #4821 to Casa Aroeira with Pix" and sends, Thinking logs the lookup, Approval Card asks before the charge, and Pix Payment shows the QR code until it is paid, in a 10s cycle. The agent lane (400px) slides left in 300ms when the 360px checkout lane arrives; below a 760px stage there is one lane and checkout replaces the agent cards. Cards grow their row with grid rows in 300ms and pop in from 0.96 in 180ms; everything exits in 160ms. No single animation runs longer than 300ms. It starts after the stage has been at least 50% visible for 200ms, plays two cycles, and rests on the approved and paid frame with a Replay button. It pauses off screen, on a hidden tab, with its Pause button (WCAG 2.2.2), and while keyboard focus is inside it. A chapter pill (Prompt, Think, Approve, Pay) seeks. The components are `aria-hidden` and `inert`; an sr-only caption tells the story. With reduced motion it shows the rest frame, the pill switches between chapter stills, and there is no Pause button.
 
@@ -442,7 +445,9 @@ The live scene ("One request, whole product") runs one request through four real
 
 Below 1180px, the page scrolls as one document again and the inspector and dock handles hide. The inspector dissolves into the flow: title and Install come first, then the canvas, code, and manual installation, then Anatomy, Accessibility, and the pager. Below 900px, the sidebar becomes a full-screen drawer opened from a menu button in the top bar, its handle hides, and the breadcrumb and search label hide. The page never scrolls horizontally.
 
-Navigation: ⌘K or `/` opens the command palette from anywhere. It searches by name, category, and description, supports arrow keys and Enter, and routes to the item's URL.
+Navigation: ⌘K or `/` opens the command palette from anywhere. It supports arrow keys, Home, End, and Enter, and routes to the item's URL.
+
+Search is one function shared by the palette and the catalog (`src/components/registry/search.ts`). It matches an item's name, id, category, description, and the `keywords` its catalog entry lists: the words people type for a need (`login`, `otp`, `pagamento`) that the name does not contain. Every word of the query must match. Case and accents are ignored, and an id typed without its hyphens (`datatable`) still matches. A name match ranks above a keyword match, which ranks above a category or description match.
 
 ## Elevation & Depth
 
@@ -479,10 +484,19 @@ Depth comes from tone. Cards are Surface on Canvas, and specimens are a 3% tint 
 ### File tree
 
 - **Root files:** `overview` and `theming` sit above the folders.
-- **Folders:** One per category, named in kebab case with a mono item count. Folders toggle open; the folder holding the current page opens on navigation. Components come before blocks.
+- **Folders:** One per component category in alphabetical order, then one `blocks` folder that holds every block. Each is named in kebab case with a mono item count. Folders toggle open; the folder holding the current page opens on navigation. The catalog pills, the breadcrumb, and `llms.txt` use the same groups.
 - **Files:** Each item by its id, in Geist Mono at 12px. Components use a file icon and blocks use a layout icon, with "(block)" for screen readers.
 - **Active row:** Raised fill, Text color, and a 2px Signal Ink marker on the left edge. The list scrolls the active row to its center on navigation.
-- **Search:** A Raised pill in the top bar with a mono "Jump to…" label and a ⌘K hint that opens the command palette.
+- **Search:** A Raised pill in the top bar with a mono "Search…" label and a ⌘K hint that opens the command palette. On phones the label is hidden from sight only, so it still names the icon-only button.
+
+### Catalog
+
+- **Search field:** 44px tall, 12px radius, Surface fill with a 1px Border ring, a 16px search icon, and 14px type. Focus swaps the ring to Border Strong and adds a 3px Signal Ink halo at 24%. A 28px round clear button appears once there is a query; Escape clears it too. The field sticks under the top bar on a blurred Canvas strip.
+- **Category pills:** 30px pills in 13px type with a mono count: All, each component category, then Blocks. They are toggle buttons (`aria-pressed`) in a group labelled "Category". The chosen pill takes the Signal fill; the rest sit on Raised at 65%. Pills press to 0.96. At 640px and below they become one row that scrolls sideways to the screen edges.
+- **Result count:** One `role="status"` line: the item count, "N items in Blocks" for a category, or "N results for “table”" for a query.
+- **Cards:** A 16:10 ruled stage (12px radius, 16px grid, 1px Border ring) holding the item's thumbnail, then the name at 500 and a two-line Muted description. A mono Subtle tag follows the name when it adds something: the area of a block in the Blocks category, and the category (or "Block") in search results. The grid fills with 208px minimum columns, two columns at 640px and below. Hover rings the stage with Border Strong; press scales the card to 0.99. The whole card is one link.
+- **Thumbnails:** `bun run thumbs:build` crops each share-image capture in `src/assets/og` to its drawn pixels and writes `public/thumbs/<id>-<theme>.webp` (git-ignored; `build` and `dev` run it). Both themes ship as lazy images and CSS shows the one for the current theme. They are decorative (`alt=""`): the name is the link text.
+- **Empty state:** "Nothing matches “…”." with one line on what search covers, then pills for four known needs, "Search all categories" when a category is chosen, and "Clear search". It is never a dead end.
 
 ### Segmented pills
 
@@ -901,10 +915,11 @@ step without owning data detection, navigation, dialogs, or persistence.
 
 ### Command palette
 
-- **Trigger:** ⌘K, Ctrl+K, `/`, or the sidebar search button.
+- **Trigger:** ⌘K, Ctrl+K, `/`, or the top bar search button.
 - **Shape:** 560px wide, 14px radius, Surface fill, floating-menu outline, and a pop-in over a 42% black backdrop.
-- **Rows:** 36px rows with icon, name, and category. The active row has a Raised fill and shows an Enter glyph.
-- **Semantics:** A native modal `<dialog>` holding a combobox input and a listbox.
+- **Rows:** 36px rows with icon, name, a one-line Muted description that truncates, and the category in mono (blocks add "· Block"). The active row has a Raised fill and shows an Enter glyph. With no query the rows follow the reading order; with a query they are ranked best match first.
+- **Empty state:** "Nothing matches “…”. Try a need instead of a name:" with pills for four known needs. The listbox is hidden while it is empty.
+- **Semantics:** A native modal `<dialog>` holding a combobox input and a listbox. A visually hidden `role="status"` line announces the result count.
 
 ### Highlighted code
 
@@ -916,7 +931,8 @@ step without owning data detection, navigation, dialogs, or persistence.
 
 ### Do:
 
-- **Do** give every registry item its own URL and keep the sidebar, palette, and pager in one reading order.
+- **Do** give every registry item its own URL and keep the sidebar, catalog, palette, and pager in one reading order.
+- **Do** give every catalog entry `keywords` for the needs it answers, so search finds it by more than its name.
 - **Do** keep the catalog limited to verified items; the site derives every count from the catalog.
 - **Do** divide site regions with solid 1px hairlines and use tone, not boxes, inside them.
 - **Do** float variant choice over the bottom of the canvas it drives, as a segmented pill.
@@ -948,7 +964,7 @@ step without owning data detection, navigation, dialogs, or persistence.
 
 ### Don't:
 
-- **Don't** turn the overview into a marketing page; it is an index with one live scene and a featured grid of real components, never mockups or new marketing copy.
+- **Don't** turn the overview into a marketing page; it is an index first, with the catalog right under the intro, then one live scene and a featured grid of real components, never mockups or new marketing copy.
 - **Don't** add gradients, decorative illustrations, or large ambient shadows.
 - **Don't** use weight 700, uppercase tracked labels, or bordered secondary buttons.
 - **Don't** use fictional registry inventory to create density.

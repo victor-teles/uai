@@ -23,8 +23,6 @@ const about =
 
 type ItemPageData = PageData & { title: string; description: string; item: RegistryCatalogItem };
 
-const slugify = (value: string) => value.toLowerCase().replaceAll(" ", "-");
-
 const llmsSource = loader({
   baseUrl: "/",
   url: (slugs) => `${siteUrl}/${slugs.join("/")}.md`,
@@ -33,18 +31,18 @@ const llmsSource = loader({
       {
         type: "meta",
         path: "meta.json",
-        data: { title, pages: registryGroups.map((group) => slugify(group.category)) },
+        data: { title, pages: registryGroups.map((group) => group.slug) },
       },
       ...registryGroups.map((group) => ({
         type: "meta" as const,
-        path: `${slugify(group.category)}/meta.json`,
-        data: { title: group.category, pages: group.items.map((item) => item.id) },
+        path: `${group.slug}/meta.json`,
+        data: { title: group.name, pages: group.items.map((item) => item.id) },
       })),
     ],
     pages: registryGroups.flatMap((group) =>
       group.items.map((item) => ({
         type: "page" as const,
-        path: `${slugify(group.category)}/${item.id}.mdx`,
+        path: `${group.slug}/${item.id}.mdx`,
         slugs: ["components", item.id],
         data: { title: item.name, description: item.description, item },
       })),

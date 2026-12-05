@@ -13,6 +13,7 @@ export type BrazilItemId =
 export const brazilCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "document-field",
+    keywords: ["cpf", "cnpj", "documento", "tax", "id"],
     name: "Document Field",
     category: "Brazil",
     icon: IdCard,
@@ -57,6 +58,7 @@ export function DocumentFieldPreview({ variant = "rounded" }: { variant?: Docume
   },
   {
     id: "cep-field",
+    keywords: ["cep", "zip", "postal", "code", "endereco"],
     name: "CEP Field",
     category: "Brazil",
     icon: MapPin,
@@ -142,6 +144,7 @@ export function CepFieldPreview({ variant = "rounded" }: { variant?: CepFieldVar
   },
   {
     id: "pix-payment",
+    keywords: ["pix", "pagamento", "payment", "qr", "code", "brasil"],
     name: "Pix Payment",
     category: "Brazil",
     icon: QrCode,
@@ -233,6 +236,7 @@ export function PixPaymentPreview({ variant = "card" }: { variant?: PixPaymentVa
   },
   {
     id: "boleto-payment",
+    keywords: ["boleto", "pagamento", "payment", "barcode", "brasil"],
     name: "Boleto Payment",
     category: "Brazil",
     icon: Barcode,
@@ -365,6 +369,7 @@ export function BoletoPaymentPreview({ variant = "card" }: { variant?: BoletoPay
   },
   {
     id: "installment-picker",
+    keywords: ["parcelas", "parcelamento", "installments", "credit", "card", "cartao"],
     name: "Installment Picker",
     category: "Brazil",
     icon: CreditCard,
@@ -433,6 +438,7 @@ export function InstallmentPickerPreview({
   },
   {
     id: "payment-method-picker",
+    keywords: ["pagamento", "payment", "method", "pix", "cartao", "boleto", "forma", "de"],
     name: "Payment Method Picker",
     category: "Brazil",
     icon: Wallet,
@@ -640,6 +646,7 @@ export function PaymentMethodPickerPreview({
   },
   {
     id: "pix-automatico",
+    keywords: ["pix", "recorrente", "recurring", "pagamento", "assinatura"],
     name: "Pix Automático",
     category: "Brazil",
     icon: Repeat,

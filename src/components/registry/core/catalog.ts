@@ -36,6 +36,7 @@ export type CoreItemId =
 export const coreCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "prompt-composer",
+    keywords: ["chat", "input", "prompt", "box", "message", "ai", "textarea", "composer"],
     name: "Prompt Composer",
     category: "Forms",
     description:
@@ -107,6 +108,7 @@ export function PromptComposerPreview({
   },
   {
     id: "thinking",
+    keywords: ["reasoning", "loading", "ai", "activity", "steps"],
     name: "Thinking",
     category: "AI",
     description:
@@ -185,6 +187,7 @@ export function ThinkingPreview({ variant = "card" }: { variant?: ThinkingVarian
   },
   {
     id: "approval-card",
+    keywords: ["confirm", "approve", "permission", "human", "in", "the", "loop", "ai"],
     name: "Approval Card",
     category: "Feedback",
     description:
@@ -339,6 +342,7 @@ function ApprovalDecisionActions({
   },
   {
     id: "empty-state",
+    keywords: ["404", "not", "found", "blank", "no", "results", "placeholder"],
     name: "Empty State",
     category: "Feedback",
     description: "A composable blank-slate surface with card, plain, compact, and page variants.",
@@ -429,6 +433,7 @@ export function EmptyStatePreview({ variant = "page" }: { variant?: EmptyStateVa
   },
   {
     id: "task-list",
+    keywords: ["todo", "checklist", "tasks", "steps"],
     name: "Task List",
     category: "Data Display",
     description: "A composable progress list with card, timeline, and compact variants.",
@@ -479,6 +484,18 @@ export function TaskListPreview({ variant = "card" }: { variant?: TaskListVarian
   },
   {
     id: "sign-in-card",
+    keywords: [
+      "login",
+      "log",
+      "in",
+      "signin",
+      "sign",
+      "auth",
+      "authentication",
+      "entrar",
+      "sso",
+      "oauth",
+    ],
     name: "Sign-in Card",
     category: "Authentication",
     description: "A composable sign-in form with card, split, and compact variants.",
@@ -618,6 +635,17 @@ export function SignInCardPreview({ variant = "card" }: { variant?: SignInCardVa
   },
   {
     id: "sign-up-card",
+    keywords: [
+      "register",
+      "registration",
+      "signup",
+      "sign",
+      "up",
+      "create",
+      "account",
+      "cadastro",
+      "auth",
+    ],
     name: "Sign-up Card",
     category: "Authentication",
     description: "A composable account creation form with consent, guidance, and verification.",
@@ -812,6 +840,7 @@ export function SignUpCardPreview({ variant = "card" }: { variant?: SignUpCardVa
   },
   {
     id: "password-recovery",
+    keywords: ["forgot", "password", "reset", "auth", "recuperar", "senha"],
     name: "Password Recovery",
     category: "Authentication",
     description: "A controlled recovery workflow with card, split, and compact variants.",
@@ -1079,6 +1108,7 @@ export function PasswordRecoveryPreview({
   },
   {
     id: "coupon-field",
+    keywords: ["promo", "code", "discount", "voucher", "cupom"],
     name: "Coupon Field",
     category: "Commerce",
     description: "A checkout-safe discount field with rounded, pill, and compact variants.",
@@ -1201,6 +1231,7 @@ export function CouponFieldPreview({ variant = "rounded" }: { variant?: CouponFi
   },
   {
     id: "quantity-picker",
+    keywords: ["stepper", "counter", "number", "input", "quantity", "quantidade"],
     name: "Quantity Picker",
     category: "Commerce",
     description: "A limit-aware stepper with direct input and rounded, pill, and compact variants.",
@@ -1285,6 +1316,7 @@ export function QuantityPickerPreview({
   },
   {
     id: "cart-item",
+    keywords: ["cart", "line", "item", "basket", "carrinho"],
     name: "Cart Item",
     category: "Commerce",
     description: "A composable cart line with card, plain, and compact variants.",
@@ -1401,6 +1433,7 @@ export function CartItemPreview({ variant = "card" }: { variant?: CartItemVarian
   },
   {
     id: "price-summary",
+    keywords: ["order", "summary", "totals", "subtotal", "cart"],
     name: "Price Summary",
     category: "Commerce",
     description: "A composable order total with card, plain, and compact variants.",
@@ -1521,6 +1554,7 @@ export function PriceSummaryPreview({ variant = "card" }: { variant?: PriceSumma
   },
   {
     id: "order-status",
+    keywords: ["tracking", "shipment", "delivery", "order"],
     name: "Order Status",
     category: "Commerce",
     description: "A composable fulfillment timeline with card, plain, and compact variants.",
@@ -1601,6 +1635,7 @@ export function OrderStatusPreview({ variant = "card" }: { variant?: OrderStatus
   },
   {
     id: "app-header",
+    keywords: ["navbar", "nav", "bar", "top", "header", "menu"],
     name: "App Header",
     category: "Navigation",
     description: "A responsive app bar with bar, floating, and compact variants.",

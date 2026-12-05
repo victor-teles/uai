@@ -12,6 +12,7 @@ export type FeedbackItemId =
 export const feedbackCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "status-banner",
+    keywords: ["alert", "notice", "toast", "warning", "error", "info", "message"],
     name: "Status Banner",
     category: "Feedback",
     icon: Info,
@@ -106,6 +107,7 @@ export function StatusBannerPreview({ variant = "card" }: { variant?: StatusBann
   },
   {
     id: "progress-summary",
+    keywords: ["progress", "bar", "loading", "upload", "status"],
     name: "Progress Summary",
     category: "Feedback",
     icon: Gauge,
@@ -222,6 +224,7 @@ export function ProgressSummaryPreview({ variant = "card" }: { variant?: Progres
   },
   {
     id: "inline-feedback",
+    keywords: ["toast", "snackbar", "saved", "confirmation", "message"],
     name: "Inline Feedback",
     category: "Feedback",
     icon: MessageSquareDot,
@@ -275,6 +278,7 @@ export function InlineFeedbackPreview({ variant = "text" }: { variant?: InlineFe
   },
   {
     id: "confirmation-dialog",
+    keywords: ["modal", "dialog", "alert", "confirm", "delete", "popup"],
     name: "Confirmation Dialog",
     category: "Feedback",
     icon: ShieldAlert,
@@ -359,6 +363,7 @@ export function ConfirmationDialogPreview({
   },
   {
     id: "activity-timeline",
+    keywords: ["history", "feed", "log", "events"],
     name: "Activity Timeline",
     category: "Feedback",
     icon: History,
@@ -470,6 +475,7 @@ export function ActivityTimelinePreview({
   },
   {
     id: "skeleton-group",
+    keywords: ["loading", "placeholder", "shimmer", "skeleton"],
     name: "Skeleton Group",
     category: "Feedback",
     icon: LayoutTemplate,

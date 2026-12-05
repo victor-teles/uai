@@ -12,6 +12,7 @@ export type CommunityItemId =
 export const communityCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "author-card",
+    keywords: ["author", "bio", "profile"],
     name: "Author Card",
     category: "Content",
     icon: UserRound,
@@ -69,6 +70,7 @@ export function AuthorCardPreview({ variant = "card" }: { variant?: AuthorCardVa
   },
   {
     id: "comment",
+    keywords: ["comment", "reply"],
     name: "Comment",
     category: "Content",
     icon: MessageSquare,
@@ -195,6 +197,7 @@ export function CommentPreview({ variant = "thread" }: { variant?: CommentVarian
   },
   {
     id: "reaction-bar",
+    keywords: ["emoji", "reactions", "likes"],
     name: "Reaction Bar",
     category: "Content",
     icon: SmilePlus,
@@ -262,6 +265,7 @@ export function ReactionBarPreview({ variant = "pill" }: { variant?: ReactionBar
   },
   {
     id: "share-menu",
+    keywords: ["share", "copy", "link", "social", "dropdown"],
     name: "Share Menu",
     category: "Content",
     icon: Share2,
@@ -316,6 +320,7 @@ export function ShareMenuPreview({ variant = "outlined" }: { variant?: ShareMenu
   },
   {
     id: "code-block",
+    keywords: ["code", "snippet", "syntax", "highlight", "copy"],
     name: "Code Block",
     category: "Content",
     icon: FileCode2,
@@ -431,6 +436,7 @@ export function CodeBlockPreview({ variant = "card" }: { variant?: CodeBlockVari
   },
   {
     id: "changelog-entry",
+    keywords: ["release", "note", "version"],
     name: "Changelog Entry",
     category: "Content",
     icon: ScrollText,

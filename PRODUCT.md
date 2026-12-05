@@ -33,7 +33,9 @@ motion, and visual implementation.
 
 ## Operating context
 
-Developers browse a grouped catalog or search with ⌘K, open each item at its own
+Developers find an item on the overview, which is the catalog: they search by name or
+by need ("login", "table", "pagamento"), filter by category, or scan the thumbnails.
+⌘K runs the same search from any page. They open each item at its own
 URL, switch variants from the pill floating over the live specimen, read the usage example, and install
 with the shadcn CLI or by copying the distributable source manually. Installed code becomes part of the developer's application.
 
@@ -66,8 +68,12 @@ with the shadcn CLI or by copying the distributable source manually. Installed c
   medium-weight type, tonal surfaces, pill controls, a blue accent, and small,
   purposeful motion. The site signal never changes how an installed component looks.
 - The site is easy to navigate: a top bar with breadcrumb and ⌘K search, a file-tree
-  sidebar with one folder per category, one numbered URL per item, and previous and
-  next links in reading order.
+  sidebar with one folder per component category and one for blocks, one numbered URL
+  per item, and previous and next links in reading order.
+- Finding an item never depends on knowing its name. The overview catalog and ⌘K share
+  one search over names, categories, descriptions, and the keywords each catalog entry
+  lists for the needs it answers. Blocks are one category. Every item shows a thumbnail,
+  and a search with no results offers known needs instead of a dead end.
 - Each item page is a workbench: a pannable, zoomable, ruled canvas with the live specimen and a
   floating variant switch above a dock with the usage example and step-by-step manual
   installation; an inspector with the title, install command, anatomy, and

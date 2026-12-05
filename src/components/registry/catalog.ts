@@ -68,6 +68,8 @@ export type RegistryCatalogItem = {
   name: string;
   category: Exclude<RegistryCategory, "All">;
   description: string;
+  /** Words people search for that the name and description do not contain. */
+  keywords?: readonly string[];
   icon: LucideIcon;
   usage: string;
   accessibility: readonly string[];
@@ -131,24 +133,44 @@ export function getRegistryItemKind(id: RegistryItemId): RegistryItemKind {
 }
 
 export type RegistryGroup = {
-  category: Exclude<RegistryCategory, "All">;
+  /** A component category, or "Blocks". */
+  name: string;
+  /** Folder name in the sidebar and the `?category=` value on the overview. */
+  slug: string;
   items: readonly RegistryCatalogItem[];
 };
 
-/** Catalog grouped by category; components precede blocks inside each group. */
-export const registryGroups: readonly RegistryGroup[] = registryCategories
-  .filter((category): category is RegistryGroup["category"] => category !== "All")
-  .map((category) => {
-    const items = registryCatalog.filter((item) => item.category === category);
-    return {
-      category,
-      items: [
-        ...items.filter((item) => getRegistryItemKind(item.id) === "component"),
-        ...items.filter((item) => getRegistryItemKind(item.id) === "block"),
-      ],
-    };
-  })
+/** Blocks are browsed as one category of their own, whatever area they belong to. */
+export const blocksGroupName = "Blocks";
+
+const groupSlug = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
+
+const componentGroups: readonly RegistryGroup[] = registryCategories
+  .filter((category) => category !== "All")
+  .toSorted((a, b) => a.localeCompare(b))
+  .map((category) => ({
+    name: category,
+    slug: groupSlug(category),
+    items: registryCatalog.filter(
+      (item) => item.category === category && getRegistryItemKind(item.id) === "component",
+    ),
+  }))
   .filter((group) => group.items.length > 0);
+
+/**
+ * Catalog grouped for browsing: component categories in alphabetical order, then Blocks.
+ * Inside Blocks, items are ordered by area so related pages sit together.
+ */
+export const registryGroups: readonly RegistryGroup[] = [
+  ...componentGroups,
+  {
+    name: blocksGroupName,
+    slug: groupSlug(blocksGroupName),
+    items: registryCatalog
+      .filter((item) => getRegistryItemKind(item.id) === "block")
+      .toSorted((a, b) => a.category.localeCompare(b.category)),
+  },
+];
 
 /** Reading order used for numbering and previous/next navigation. */
 export const registryReadingOrder: readonly RegistryCatalogItem[] = registryGroups.flatMap(

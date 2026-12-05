@@ -11,6 +11,7 @@ export type NavigationItemId =
 export const navigationCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "app-sidebar",
+    keywords: ["sidebar", "side", "nav", "navigation", "menu", "drawer"],
     name: "App Sidebar",
     category: "Navigation",
     icon: PanelLeft,
@@ -168,6 +169,7 @@ export function AppSidebarPreview({ variant = "panel" }: { variant?: AppSidebarV
   },
   {
     id: "breadcrumb-trail",
+    keywords: ["breadcrumbs", "path"],
     name: "Breadcrumb Trail",
     category: "Navigation",
     icon: ChevronsRight,
@@ -220,6 +222,7 @@ export function BreadcrumbTrailPreview({
   },
   {
     id: "page-tabs",
+    keywords: ["tabs", "tab", "bar"],
     name: "Page Tabs",
     category: "Navigation",
     icon: PanelTop,
@@ -319,6 +322,7 @@ export function PageTabsPreview({ variant = "underline" }: { variant?: PageTabsV
   },
   {
     id: "command-menu",
+    keywords: ["command", "palette", "cmdk", "search", "spotlight"],
     name: "Command Menu",
     category: "Navigation",
     icon: Command,
@@ -480,6 +484,7 @@ export function CommandMenuPreview({
   },
   {
     id: "split-pane",
+    keywords: ["resizable", "panels", "splitter", "resize"],
     name: "Split Pane",
     category: "Navigation",
     icon: Columns2,

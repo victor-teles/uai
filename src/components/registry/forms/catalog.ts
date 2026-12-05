@@ -15,6 +15,7 @@ import type { RegistryCatalogItem } from "../catalog";
 export const formsCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "form-field",
+    keywords: ["input", "label", "text", "field", "textarea", "validation"],
     name: "Form Field",
     category: "Forms",
     icon: TextCursorInput,
@@ -69,6 +70,7 @@ export function FormFieldPreview({ variant = "outlined" }: { variant?: FormField
   },
   {
     id: "password-field",
+    keywords: ["senha", "strength", "reveal", "show", "hide", "caps", "lock", "auth"],
     name: "Password Field",
     category: "Forms",
     icon: KeyRound,
@@ -136,6 +138,7 @@ export function PasswordFieldPreview({ variant = "stacked" }: { variant?: Passwo
   },
   {
     id: "search-field",
+    keywords: ["search", "input", "searchbox", "busca"],
     name: "Search Field",
     category: "Forms",
     icon: Search,
@@ -223,6 +226,7 @@ export function SearchFieldPreview({ variant = "rounded" }: { variant?: SearchFi
   },
   {
     id: "code-field",
+    keywords: ["otp", "one-time", "code", "pin", "2fa", "verification", "token", "sms"],
     name: "Code Field",
     category: "Forms",
     icon: RectangleEllipsis,
@@ -354,6 +358,7 @@ export function CodeFieldPreview({
   },
   {
     id: "filter-bar",
+    keywords: ["filters", "chips", "facets", "dropdown", "select"],
     name: "Filter Bar",
     category: "Forms",
     icon: ListFilter,
@@ -443,6 +448,7 @@ export function FilterBarPreview({ variant = "toolbar" }: { variant?: FilterBarV
   },
   {
     id: "file-upload",
+    keywords: ["dropzone", "drag", "drop", "upload", "attach", "files"],
     name: "File Upload",
     category: "Forms",
     icon: Upload,
@@ -566,6 +572,7 @@ export function FileUploadPreview({ variant = "dropzone" }: { variant?: FileUplo
   },
   {
     id: "date-range-picker",
+    keywords: ["datepicker", "calendar", "date", "picker", "range"],
     name: "Date Range Picker",
     category: "Forms",
     icon: CalendarRange,
@@ -622,6 +629,7 @@ export function DateRangePickerPreview({ variant = "card" }: { variant?: DateRan
   },
   {
     id: "form-error-summary",
+    keywords: ["validation", "errors", "form"],
     name: "Form Error Summary",
     category: "Forms",
     icon: CircleAlert,
@@ -740,6 +748,7 @@ export function FormErrorSummaryPreview({
   },
   {
     id: "unsaved-changes-bar",
+    keywords: ["save", "bar", "dirty", "form", "discard"],
     name: "Unsaved Changes Bar",
     category: "Forms",
     icon: Save,
@@ -839,6 +848,7 @@ export function UnsavedChangesBarPreview({
   },
   {
     id: "step-indicator",
+    keywords: ["stepper", "steps", "wizard", "progress"],
     name: "Step Indicator",
     category: "Forms",
     icon: ListOrdered,

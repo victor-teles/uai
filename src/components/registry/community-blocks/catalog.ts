@@ -12,6 +12,7 @@ export type CommunityBlocksItemId =
 export const communityBlocksCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "article-page",
+    keywords: ["blog", "post", "article"],
     name: "Article Page",
     category: "Content",
     icon: Newspaper,
@@ -158,6 +159,7 @@ export function ArticlePagePreview({ variant = "centered" }: { variant?: Article
   },
   {
     id: "documentation-page",
+    keywords: ["docs", "documentation", "toc"],
     name: "Documentation Page",
     category: "Content",
     icon: BookText,
@@ -345,6 +347,7 @@ export function DocumentationPagePreview({
   },
   {
     id: "changelog-page",
+    keywords: ["changelog", "releases", "updates"],
     name: "Changelog Page",
     category: "Content",
     icon: History,
@@ -557,6 +560,7 @@ export function ChangelogPagePreview({ variant = "timeline" }: { variant?: Chang
   },
   {
     id: "comment-thread",
+    keywords: ["comments", "replies", "discussion"],
     name: "Comment Thread",
     category: "Content",
     icon: MessagesSquare,
@@ -739,6 +743,7 @@ export function CommentThreadPreview({ variant = "threaded" }: { variant?: Comme
   },
   {
     id: "community-feed",
+    keywords: ["feed", "posts", "social"],
     name: "Community Feed",
     category: "Content",
     icon: Rss,
@@ -926,6 +931,7 @@ export function CommunityFeedPreview({ variant = "list" }: { variant?: Community
   },
   {
     id: "public-profile",
+    keywords: ["profile", "user", "page"],
     name: "Public Profile",
     category: "Content",
     icon: CircleUserRound,

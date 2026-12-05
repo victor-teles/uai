@@ -6,6 +6,7 @@ export type OnboardingBlocksItemId = "code-verification" | "onboarding-wizard" |
 export const onboardingBlocksCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "code-verification",
+    keywords: ["otp", "2fa", "two-factor", "verify", "pin", "sms", "auth"],
     name: "Code Verification",
     category: "Authentication",
     icon: ShieldCheck,
@@ -102,6 +103,7 @@ export function CodeVerificationPreview({
   },
   {
     id: "onboarding-wizard",
+    keywords: ["setup", "stepper", "first", "run", "welcome"],
     name: "Onboarding Wizard",
     category: "Authentication",
     icon: ListChecks,
@@ -244,6 +246,7 @@ export function OnboardingWizardPreview({
   },
   {
     id: "workspace-setup",
+    keywords: ["organization", "org", "team", "create", "onboarding"],
     name: "Workspace Setup",
     category: "Authentication",
     icon: Building2,

@@ -21,6 +21,7 @@ export type AppBlocksItemId =
 export const appBlocksCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "dashboard-shell",
+    keywords: ["dashboard", "layout", "admin", "app", "shell"],
     name: "Dashboard Shell",
     category: "Application",
     icon: LayoutDashboard,
@@ -309,6 +310,7 @@ export function DashboardShellPreview({ variant = "split" }: { variant?: Dashboa
   },
   {
     id: "settings-page",
+    keywords: ["settings", "preferences", "account"],
     name: "Settings Page",
     category: "Application",
     icon: Settings2,
@@ -559,6 +561,7 @@ export function SettingsPagePreview({ variant = "stacked" }: { variant?: Setting
   },
   {
     id: "profile-page",
+    keywords: ["profile", "account", "user"],
     name: "Profile Page",
     category: "Application",
     icon: UserRound,
@@ -728,6 +731,7 @@ export function ProfilePagePreview({ variant = "sidebar" }: { variant?: ProfileP
   },
   {
     id: "team-management",
+    keywords: ["members", "users", "roles", "invite"],
     name: "Team Management",
     category: "Application",
     icon: UsersRound,
@@ -961,6 +965,7 @@ export function TeamManagementPreview({ variant = "table" }: { variant?: TeamMan
   },
   {
     id: "notification-center",
+    keywords: ["notifications", "inbox", "bell"],
     name: "Notification Center",
     category: "Application",
     icon: Bell,
@@ -1172,6 +1177,7 @@ export function NotificationCenterPreview({
   },
   {
     id: "billing-portal",
+    keywords: ["billing", "invoices", "payment", "plan"],
     name: "Billing Portal",
     category: "Application",
     icon: CreditCard,
@@ -1551,6 +1557,7 @@ export function BillingPortalPreview({ variant = "overview" }: { variant?: Billi
   },
   {
     id: "search-results",
+    keywords: ["search", "results", "page"],
     name: "Search Results",
     category: "Application",
     icon: TextSearch,

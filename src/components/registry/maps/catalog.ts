@@ -12,6 +12,7 @@ export type MapsItemId =
 export const mapsCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "map-frame",
+    keywords: ["map", "mapa", "mapbox", "leaflet"],
     name: "Map Frame",
     category: "Maps",
     icon: MapIcon,
@@ -345,6 +346,7 @@ export function MapFramePreview({
   },
   {
     id: "map-controls",
+    keywords: ["zoom", "locate", "compass", "map"],
     name: "Map Controls",
     category: "Maps",
     icon: ZoomIn,
@@ -417,6 +419,7 @@ export function MapControlsPreview({ variant = "stacked" }: { variant?: MapContr
   },
   {
     id: "map-marker",
+    keywords: ["pin", "marker", "cluster", "map"],
     name: "Map Marker",
     category: "Maps",
     icon: MapPin,
@@ -539,6 +542,7 @@ export function MapMarkerPreview({ variant = "pin" }: { variant?: MapMarkerVaria
   },
   {
     id: "map-legend",
+    keywords: ["legend", "layers", "map"],
     name: "Map Legend",
     category: "Maps",
     icon: Layers,
@@ -625,6 +629,7 @@ export function MapLegendPreview({ variant = "card" }: { variant?: MapLegendVari
   },
   {
     id: "place-card",
+    keywords: ["place", "location", "poi", "map"],
     name: "Place Card",
     category: "Maps",
     icon: Store,
@@ -763,6 +768,7 @@ export function PlaceCardPreview({ variant = "card" }: { variant?: PlaceCardVari
   },
   {
     id: "route-summary",
+    keywords: ["directions", "route", "navigation", "map"],
     name: "Route Summary",
     category: "Maps",
     icon: Route,

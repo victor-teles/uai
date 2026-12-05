@@ -12,6 +12,7 @@ export type CommerceBlocksItemId =
 export const commerceBlocksCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "product-detail",
+    keywords: ["pdp", "product", "page", "ecommerce"],
     name: "Product Detail",
     category: "Commerce",
     icon: PackageSearch,
@@ -206,6 +207,7 @@ export function ProductDetailPreview({ variant = "split" }: { variant?: ProductD
   },
   {
     id: "product-listing",
+    keywords: ["plp", "catalog", "products", "grid", "ecommerce", "shop"],
     name: "Product Listing",
     category: "Commerce",
     icon: LayoutGrid,
@@ -416,6 +418,7 @@ export function ProductListingPreview({ variant = "grid" }: { variant?: ProductL
   },
   {
     id: "cart-drawer",
+    keywords: ["cart", "basket", "sidebar", "ecommerce", "carrinho"],
     name: "Cart Drawer",
     category: "Commerce",
     icon: ShoppingBag,
@@ -642,6 +645,7 @@ export function CartDrawerPreview({ variant = "side" }: { variant?: CartDrawerVa
   },
   {
     id: "checkout",
+    keywords: ["payment", "checkout", "ecommerce", "pagamento", "compra"],
     name: "Checkout",
     category: "Commerce",
     icon: CreditCard,
@@ -860,6 +864,7 @@ export function CheckoutPreview({ variant = "split" }: { variant?: CheckoutVaria
   },
   {
     id: "order-tracking",
+    keywords: ["tracking", "shipment", "delivery", "rastreio"],
     name: "Order Tracking",
     category: "Commerce",
     icon: Truck,
@@ -1017,6 +1022,7 @@ export function OrderTrackingPreview({ variant = "split" }: { variant?: OrderTra
   },
   {
     id: "subscription-management",
+    keywords: ["billing", "plans", "subscription", "upgrade", "assinatura"],
     name: "Subscription Management",
     category: "Commerce",
     icon: Repeat,

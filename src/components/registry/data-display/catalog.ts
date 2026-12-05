@@ -23,6 +23,7 @@ export type DataDisplayItemId =
 export const dataDisplayCatalog: readonly RegistryCatalogItem[] = [
   {
     id: "data-table-toolbar",
+    keywords: ["datatable", "table", "filters", "bulk", "actions", "columns", "export", "tabela"],
     name: "Data Table Toolbar",
     category: "Data Display",
     icon: TableProperties,
@@ -166,6 +167,7 @@ export function DataTableToolbarPreview({
   },
   {
     id: "data-table",
+    keywords: ["datatable", "grid", "table", "rows", "sort", "pagination", "tabela"],
     name: "Data Table",
     category: "Data Display",
     icon: Table2,
@@ -551,6 +553,7 @@ export function DataTablePreview({
   },
   {
     id: "metric-card",
+    keywords: ["kpi", "stat", "stats", "number", "dashboard"],
     name: "Metric Card",
     category: "Data Display",
     icon: TrendingUp,
@@ -700,6 +703,7 @@ export function MetricCardPreview({ variant = "card" }: { variant?: MetricCardVa
   },
   {
     id: "description-list",
+    keywords: ["details", "key", "value", "definition", "list"],
     name: "Description List",
     category: "Data Display",
     icon: List,
@@ -768,6 +772,7 @@ export function DescriptionListPreview({
   },
   {
     id: "comparison-table",
+    keywords: ["pricing", "table", "compare", "plans", "features"],
     name: "Comparison Table",
     category: "Data Display",
     icon: Columns3,
@@ -871,6 +876,7 @@ export function ComparisonTablePreview({
   },
   {
     id: "kanban-board",
+    keywords: ["board", "trello", "columns", "drag", "cards"],
     name: "Kanban Board",
     category: "Data Display",
     icon: SquareKanban,
@@ -1002,6 +1008,7 @@ export function KanbanBoardPreview({
   },
   {
     id: "calendar-view",
+    keywords: ["calendar", "schedule", "month", "week", "events", "agenda"],
     name: "Calendar View",
     category: "Data Display",
     icon: CalendarDays,
@@ -1086,6 +1093,7 @@ export function CalendarViewPreview({ variant = "card" }: { variant?: CalendarVi
   },
   {
     id: "audit-log",
+    keywords: ["history", "activity", "log", "events"],
     name: "Audit Log",
     category: "Data Display",
     icon: ScrollText,
