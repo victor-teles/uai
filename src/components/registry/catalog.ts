@@ -21,7 +21,9 @@ import { type OperationsBlocksItemId, operationsBlocksCatalog } from "./operatio
 export type RegistryItemId =
   | CoreItemId
   | "form-field"
+  | "password-field"
   | "search-field"
+  | "code-field"
   | "filter-bar"
   | "file-upload"
   | "date-range-picker"

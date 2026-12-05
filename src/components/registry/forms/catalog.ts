@@ -1,8 +1,10 @@
 import {
   CalendarRange,
   CircleAlert,
+  KeyRound,
   ListFilter,
   ListOrdered,
+  RectangleEllipsis,
   Save,
   Search,
   TextCursorInput,
@@ -63,6 +65,73 @@ export function FormFieldPreview({ variant = "outlined" }: { variant?: FormField
       "Label, required state, description, error, and count are connected to the native input or textarea.",
       "The root owns the string value; use one input or textarea per field. Validation remains consumer-owned.",
       "Pass inputId on the root to connect external summaries. Mount optional descriptions and errors only when relevant.",
+    ],
+  },
+  {
+    id: "password-field",
+    name: "Password Field",
+    category: "Forms",
+    icon: KeyRound,
+    description: "Reveal, a requirement checklist, strength, and a Caps Lock warning in one field.",
+    usage: `"use client";
+
+import { useState } from "react";
+import {
+  PasswordField,
+  PasswordFieldCapsLock,
+  PasswordFieldControl,
+  PasswordFieldError,
+  PasswordFieldInput,
+  PasswordFieldLabel,
+  PasswordFieldRequirement,
+  PasswordFieldRequirements,
+  PasswordFieldReveal,
+  PasswordFieldStrength,
+  type PasswordFieldVariant,
+} from "@/components/ui/uai/password-field";
+
+const hasLength = (value: string) => value.length >= 12;
+const hasMixedCase = (value: string) => /[a-z]/.test(value) && /[A-Z]/.test(value);
+const hasNumber = (value: string) => /\\d/.test(value);
+const hasSymbol = (value: string) => /[^A-Za-z0-9]/.test(value);
+
+export function PasswordFieldPreview({ variant = "stacked" }: { variant?: PasswordFieldVariant }) {
+  const [value, setValue] = useState("harbor-lights7");
+  const [touched, setTouched] = useState(false);
+  const valid = [hasLength, hasMixedCase, hasNumber, hasSymbol].every((test) => test(value));
+  return (
+    <PasswordField
+      variant={variant}
+      value={value}
+      onValueChange={setValue}
+      required
+      invalid={touched && !valid}
+    >
+      <PasswordFieldLabel>New password</PasswordFieldLabel>
+      <PasswordFieldControl>
+        <PasswordFieldInput name="new-password" onBlur={() => setTouched(true)} />
+        <PasswordFieldReveal />
+      </PasswordFieldControl>
+      <PasswordFieldCapsLock />
+      <PasswordFieldStrength />
+      <PasswordFieldRequirements>
+        <PasswordFieldRequirement test={hasLength}>12 or more characters</PasswordFieldRequirement>
+        <PasswordFieldRequirement test={hasMixedCase}>
+          Upper and lowercase letters
+        </PasswordFieldRequirement>
+        <PasswordFieldRequirement test={hasNumber}>A number</PasswordFieldRequirement>
+        <PasswordFieldRequirement test={hasSymbol}>A symbol, like - or !</PasswordFieldRequirement>
+      </PasswordFieldRequirements>
+      <PasswordFieldError>Meet every requirement to save the new password.</PasswordFieldError>
+    </PasswordField>
+  );
+}
+`,
+    accessibility: [
+      "Label, description, Caps Lock warning, strength, requirements, and error are linked to the input through aria-describedby; invalid sets aria-invalid with an inline alert and no native validation bubble.",
+      "The reveal control is a toggle button with a fixed name and aria-pressed. Clicking it keeps focus and the caret in the input.",
+      "Each requirement reads as met or not met in text, and strength is a meter with a text value, so neither relies on color. Requirement progress is announced politely once typing pauses, not per keystroke.",
+      "All built-in copy (required marker, reveal name, Caps Lock message, strength words, requirement prefixes, summary) is set through props or children for translation.",
     ],
   },
   {
@@ -150,6 +219,137 @@ export function SearchFieldPreview({ variant = "rounded" }: { variant?: SearchFi
       "Escape and Clear empty the query; Clear and recent-query selection return focus to the input.",
       "SearchFieldRecent composes ordinary buttons in tab order; it is not an autocomplete listbox.",
       "The consumer owns search requests, results, and recent history. Status messages expose loading, empty, and error states.",
+    ],
+  },
+  {
+    id: "code-field",
+    name: "Code Field",
+    category: "Forms",
+    icon: RectangleEllipsis,
+    description:
+      "One-time code cells with paste, SMS autofill, arrow and Backspace movement, and an invalid shake.",
+    usage: `"use client";
+
+import { MessageSquareText } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  CodeField,
+  CodeFieldCell,
+  CodeFieldControl,
+  CodeFieldDescription,
+  CodeFieldError,
+  CodeFieldGroup,
+  CodeFieldLabel,
+  CodeFieldSeparator,
+  CodeFieldStatus,
+  type CodeFieldVariant,
+} from "@/components/ui/uai/code-field";
+
+export type CodeFieldPreviewState = "idle" | "verifying" | "invalid" | "verified";
+
+// Stands in for the text message and the server check; your app owns both.
+const SENT_CODE = "482913";
+
+export function CodeFieldPreview({
+  variant = "cells",
+  state = "idle",
+}: {
+  variant?: CodeFieldVariant;
+  state?: CodeFieldPreviewState;
+}) {
+  const [code, setCode] = useState(state === "idle" || state === "invalid" ? "" : SENT_CODE);
+  const [status, setStatus] = useState(state);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const verify = (candidate: string) => {
+    setStatus("verifying");
+    timer.current = window.setTimeout(() => {
+      if (candidate === SENT_CODE) {
+        setStatus("verified");
+        return;
+      }
+      setStatus("invalid");
+      setCode("");
+    }, 700);
+  };
+
+  return (
+    <div className="grid justify-items-center gap-5">
+      <CodeField
+        variant={variant}
+        length={6}
+        value={code}
+        onValueChange={(next) => {
+          setCode(next);
+          if (status === "invalid") setStatus("idle");
+        }}
+        onComplete={verify}
+        invalid={status === "invalid"}
+        busy={status === "verifying"}
+        success={status === "verified"}
+      >
+        <CodeFieldLabel>Verification code</CodeFieldLabel>
+        <CodeFieldControl name="code">
+          {variant === "segmented" ? (
+            <>
+              <CodeFieldGroup>
+                {[0, 1, 2].map((index) => (
+                  <CodeFieldCell key={index} index={index} />
+                ))}
+              </CodeFieldGroup>
+              <CodeFieldSeparator />
+              <CodeFieldGroup>
+                {[3, 4, 5].map((index) => (
+                  <CodeFieldCell key={index} index={index} />
+                ))}
+              </CodeFieldGroup>
+            </>
+          ) : (
+            <CodeFieldGroup>
+              {[0, 1, 2, 3, 4, 5].map((index) => (
+                <CodeFieldCell key={index} index={index} />
+              ))}
+            </CodeFieldGroup>
+          )}
+        </CodeFieldControl>
+        <CodeFieldDescription>
+          Sent by text to (31) 9••••-4821. It expires in 10 minutes.
+        </CodeFieldDescription>
+        <CodeFieldError>
+          That code doesn’t match. Check the latest text and try again.
+        </CodeFieldError>
+        <CodeFieldStatus>
+          {status === "verifying"
+            ? "Checking code…"
+            : status === "verified"
+              ? "Phone verified"
+              : null}
+        </CodeFieldStatus>
+      </CodeField>
+      <Button
+        type="button"
+        variant="secondary"
+        disabled={status === "verifying" || status === "verified"}
+        onClick={() => {
+          setCode(SENT_CODE);
+          verify(SENT_CODE);
+        }}
+        className="h-7 cursor-pointer gap-1.5 rounded-full border-0 px-3 text-[12.5px] font-medium transition-[background-color,scale] duration-140 ease-out-quint hover:bg-[color-mix(in_oklab,var(--secondary)_85%,var(--foreground))] focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring enabled:active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 has-[>svg]:px-3 [&_svg:not([class*='size-'])]:size-3.5"
+      >
+        <MessageSquareText aria-hidden="true" />
+        Fill from text message
+      </Button>
+    </div>
+  );
+}
+`,
+    accessibility: [
+      'One real input carries the code, so paste, SMS autofill (autocomplete="one-time-code"), and screen readers treat it as a single field; the cells are decorative.',
+      "Typing overwrites the active cell and advances, Backspace steps back, and arrows and Home/End move between cells. Paste and autofill strip spaces and dashes.",
+      "Invalid sets aria-invalid and mounts an alert; busy keeps focus, sets aria-busy, and makes the field read-only; status copy lives in a polite live region.",
+      "Name the field with CodeFieldLabel (or aria-label on CodeFieldControl). Keyboard focus outlines the whole field; the shake stops under reduced motion.",
     ],
   },
   {

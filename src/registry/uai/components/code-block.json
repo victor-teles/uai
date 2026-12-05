@@ -1,0 +1,21 @@
+{
+  "name": "code-block",
+  "type": "registry:ui",
+  "title": "Code Block",
+  "description": "A code block with a filename, language tabs, line numbers and highlights, a wrap toggle, and copy feedback.",
+  "dependencies": ["class-variance-authority", "lucide-react"],
+  "registryDependencies": [
+    "button",
+    "toggle",
+    "https://uaiblocks.dev/r/uai-theme.json",
+    "https://uaiblocks.dev/r/uai-utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/registry/uai/components/code-block.tsx",
+      "type": "registry:ui",
+      "target": "@ui/uai/code-block.tsx"
+    }
+  ],
+  "categories": ["content", "community"]
+}

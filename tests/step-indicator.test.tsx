@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import {
   STEP_INDICATOR_VARIANTS,
   StepIndicator,
+  StepIndicatorDescription,
   type StepIndicatorStatus,
   StepIndicatorStep,
   StepIndicatorTitle,
@@ -37,4 +38,30 @@ test("renders all step layouts and guards state-dependent children", () => {
     view.unmount();
   }
   expect(() => render(<StepIndicatorStep />)).toThrow("within StepIndicator");
+});
+test("descriptions wrap in columns and stay one line in the compact pill", () => {
+  const view = render(
+    <StepIndicator>
+      <StepIndicatorStep>
+        <StepIndicatorTitle>Account</StepIndicatorTitle>
+        <StepIndicatorDescription>maya@northwind.studio</StepIndicatorDescription>
+      </StepIndicatorStep>
+    </StepIndicator>,
+  );
+  expect(screen.getByText("maya@northwind.studio").className).toContain("wrap-anywhere");
+  view.unmount();
+  render(
+    <StepIndicator variant="compact">
+      <StepIndicatorStep>
+        <StepIndicatorTitle>Account</StepIndicatorTitle>
+        <StepIndicatorDescription>maya@northwind.studio</StepIndicatorDescription>
+      </StepIndicatorStep>
+    </StepIndicator>,
+  );
+  const step = screen.getByRole("listitem");
+  expect(step.className).toContain("h-7");
+  expect(step.className).toContain("[&_[data-slot=step-indicator-description]]:sr-only");
+  expect(step.className).toContain("[&_[data-slot=step-indicator-title]]:truncate");
+  // Still announced, only visually hidden.
+  expect(screen.getByText("maya@northwind.studio")).toBeDefined();
 });

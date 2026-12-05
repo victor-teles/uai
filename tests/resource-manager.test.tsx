@@ -1,6 +1,7 @@
 import { expect, mock, test } from "bun:test";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { ResourceManagerPreview } from "@/components/registry/operations-blocks/resource-manager-preview";
 import {
   DescriptionListDetails,
   DescriptionListItem,
@@ -113,4 +114,23 @@ test("maps each layout variant onto the composed components and guards its parts
   expect(() =>
     render(<ResourceManagerRecord value="SUP-1">Northwind</ResourceManagerRecord>),
   ).toThrow("ResourceManagerRecord must be used within ResourceManager");
+});
+
+test("preview: saving an empty name shows an inline field error, not the browser bubble", async () => {
+  const user = userEvent.setup();
+  render(<ResourceManagerPreview />);
+  await user.click(screen.getByRole("button", { name: "Edit" }));
+  const name = screen.getByLabelText(/Supplier name/);
+  expect(name.closest("form")?.noValidate).toBe(true);
+  await user.clear(name);
+  await user.click(screen.getByRole("button", { name: "Save changes" }));
+  expect(name.getAttribute("aria-invalid")).toBe("true");
+  const error = screen.getByRole("alert");
+  expect(error.textContent).toBe("Enter a supplier name.");
+  expect(name.getAttribute("aria-describedby")).toContain(error.id);
+  expect(document.activeElement).toBe(name);
+  await user.type(name, "Northwind Freight BV");
+  expect(name.getAttribute("aria-invalid")).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Save changes" }));
+  expect(screen.getByRole("heading", { name: "Northwind Freight BV" })).toBeTruthy();
 });

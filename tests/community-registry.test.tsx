@@ -9,6 +9,7 @@ test("publishes every community source without drift and keeps examples executab
     "comment",
     "reaction-bar",
     "share-menu",
+    "code-block",
     "changelog-entry",
   ]);
   for (const item of communityCatalog) {
@@ -27,7 +28,7 @@ test("publishes every community source without drift and keeps examples executab
   }
 });
 
-test("composes all five examples together with unique identifiers", () => {
+test("composes every example together with unique identifiers", () => {
   const view = render(<CommunityCompositionFixture />);
   const ids = Array.from(view.container.querySelectorAll("[id]")).map((element) => element.id);
   expect(new Set(ids).size).toBe(ids.length);

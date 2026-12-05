@@ -4,7 +4,13 @@ import { dataDisplayCatalog } from "@/components/registry/data-display/catalog";
 import { DataDisplayCompositionFixture } from "./data-display-composition.fixture";
 
 test("publishes every data display source without drift and keeps examples executable", async () => {
-  expect(dataDisplayCatalog.length).toBe(7);
+  // Derived, not counted: every preview file in the group has a catalog entry and the reverse.
+  const previews = Array.from(
+    new Bun.Glob("*-preview.tsx").scanSync("src/components/registry/data-display"),
+  )
+    .map((file) => file.replace(/-preview\.tsx$/, ""))
+    .sort();
+  expect(dataDisplayCatalog.map((item): string => item.id).sort()).toEqual(previews);
   for (const item of dataDisplayCatalog) {
     const source = await Bun.file(`src/registry/uai/components/${item.id}.tsx`).text();
     const mirror = await Bun.file(`src/components/ui/uai/${item.id}.tsx`).text();
@@ -21,10 +27,12 @@ test("publishes every data display source without drift and keeps examples execu
   }
 });
 
-test("composes all seven examples together with unique identifiers", () => {
+test("composes every example together with unique identifiers", () => {
   const view = render(<DataDisplayCompositionFixture />);
   const ids = Array.from(view.container.querySelectorAll("[id]")).map((element) => element.id);
   expect(new Set(ids).size).toBe(ids.length);
-  expect(view.container.querySelectorAll("[data-variant]").length).toBeGreaterThanOrEqual(7);
+  expect(view.container.querySelectorAll("[data-variant]").length).toBeGreaterThanOrEqual(
+    dataDisplayCatalog.length,
+  );
   view.unmount();
 });

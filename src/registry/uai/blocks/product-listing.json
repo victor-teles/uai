@@ -6,8 +6,8 @@
   "dependencies": ["class-variance-authority", "lucide-react"],
   "registryDependencies": [
     "button",
+    "dropdown-menu",
     "label",
-    "select",
     "https://uaiblocks.dev/r/uai-theme.json",
     "https://uaiblocks.dev/r/filter-bar.json",
     "https://uaiblocks.dev/r/uai-utils.json"

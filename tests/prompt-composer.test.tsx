@@ -117,6 +117,51 @@ test("Shift+Enter inserts a line break while busy state blocks submission", asyn
   ).toBe(true);
 });
 
+test("busy keeps focus in a read-only field; disabled still disables it", async () => {
+  const user = userEvent.setup();
+  const composer = (props: { busy?: boolean; disabled?: boolean }) => (
+    <PromptComposer {...props}>
+      <PromptComposerInput />
+      <PromptComposerActions>
+        <PromptComposerSubmit />
+      </PromptComposerActions>
+    </PromptComposer>
+  );
+
+  const { rerender } = render(composer({}));
+  const input = screen.getByRole("textbox") as HTMLTextAreaElement;
+  await user.type(input, "Ship it");
+  rerender(composer({ busy: true }));
+
+  expect(input.disabled).toBe(false);
+  expect(input.readOnly).toBe(true);
+  expect(input.getAttribute("aria-busy")).toBe("true");
+  expect(document.activeElement).toBe(input);
+
+  rerender(composer({}));
+  expect(input.readOnly).toBe(false);
+  expect(document.activeElement).toBe(input);
+
+  rerender(composer({ disabled: true }));
+  expect(input.disabled).toBe(true);
+});
+
+test("sending from the button hands focus to the field", async () => {
+  const user = userEvent.setup();
+  render(
+    <PromptComposer>
+      <PromptComposerInput />
+      <PromptComposerActions>
+        <PromptComposerSubmit />
+      </PromptComposerActions>
+    </PromptComposer>,
+  );
+  const input = screen.getByRole("textbox");
+  await user.type(input, "Ship it");
+  await user.click(screen.getByRole("button", { name: "Send" }));
+  expect(document.activeElement).toBe(input);
+});
+
 test("model select opens a radio menu and reports the chosen model", async () => {
   const user = userEvent.setup();
   const onValueChange = mock(() => {});

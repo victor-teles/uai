@@ -1,0 +1,23 @@
+{
+  "name": "data-table",
+  "type": "registry:ui",
+  "title": "Data Table",
+  "description": "Sortable, selectable, expandable rows with a sticky header, pagination, and loading, empty, and error states.",
+  "dependencies": ["class-variance-authority", "lucide-react"],
+  "registryDependencies": [
+    "button",
+    "checkbox",
+    "skeleton",
+    "table",
+    "https://uaiblocks.dev/r/uai-theme.json",
+    "https://uaiblocks.dev/r/uai-utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/registry/uai/components/data-table.tsx",
+      "type": "registry:ui",
+      "target": "@ui/uai/data-table.tsx"
+    }
+  ],
+  "categories": ["data-display"]
+}

@@ -14,6 +14,7 @@ import {
   useState,
 } from "react";
 import { Button } from "@/components/ui/button";
+import { FormField, type FormFieldProps } from "@/components/ui/uai/form-field";
 import {
   PriceSummary,
   type PriceSummaryProps,
@@ -425,28 +426,102 @@ export function CheckoutSectionSummary({ className, ...props }: ComponentProps<"
 const enter =
   "animate-in fade-in-0 slide-in-from-bottom-1 duration-240 ease-out-quint motion-reduce:animate-none";
 
-/** The step's fields. Native validation runs before the step completes. */
-export function CheckoutSectionForm({ onSubmit, className, ...props }: ComponentProps<"form">) {
+type SectionFormContext = { invalid: ReadonlySet<string> };
+const SectionFormContext = createContext<SectionFormContext | null>(null);
+
+type ValidatedControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+function isValidatedControl(element: Element | null): element is ValidatedControl {
+  return (
+    element instanceof HTMLInputElement ||
+    element instanceof HTMLSelectElement ||
+    element instanceof HTMLTextAreaElement
+  );
+}
+
+/**
+ * The step's fields. It stays mounted while the step is collapsed, so what the shopper entered
+ * is still there when they press Edit. Continue checks the fields' constraints (required, type,
+ * pattern) without browser bubbles: each CheckoutField that fails shows its FormFieldError and
+ * sets aria-invalid, and focus moves to the first invalid field.
+ */
+export function CheckoutSectionForm({
+  onSubmit,
+  onInput,
+  className,
+  ...props
+}: ComponentProps<"form">) {
   const checkout = useCheckout("CheckoutSectionForm");
   const section = useSection("CheckoutSectionForm");
-  if (section.status !== "current") return null;
+  const [invalid, setInvalid] = useState<ReadonlySet<string>>(() => new Set());
+  const current = section.status === "current";
   return (
-    <form
-      aria-labelledby={`${section.id}-title`}
-      data-slot="checkout-section-form"
-      className={cn(
-        "grid min-w-0",
-        checkout.variant === "compact" ? "gap-2.5" : "gap-3.5",
-        enter,
-        className,
-      )}
+    <SectionFormContext.Provider value={{ invalid }}>
+      <form
+        aria-labelledby={`${section.id}-title`}
+        data-slot="checkout-section-form"
+        className={cn(
+          "grid min-w-0",
+          checkout.variant === "compact" ? "gap-2.5" : "gap-3.5",
+          enter,
+          !current && "hidden",
+          className,
+        )}
+        {...props}
+        hidden={!current}
+        noValidate
+        onInput={(event) => {
+          onInput?.(event);
+          // Once a flagged field is fixed, its error clears as the shopper types.
+          const target = event.target as Element;
+          if (!isValidatedControl(target) || !invalid.has(target.id)) return;
+          if (!target.validity.valid) return;
+          setInvalid((previous) => {
+            const next = new Set(previous);
+            next.delete(target.id);
+            return next;
+          });
+        }}
+        onSubmit={(event) => {
+          onSubmit?.(event);
+          if (event.defaultPrevented) return;
+          event.preventDefault();
+          const form = event.currentTarget;
+          const failing = [...form.elements].filter(
+            (element): element is ValidatedControl =>
+              isValidatedControl(element) && !element.disabled && !element.validity.valid,
+          );
+          setInvalid(new Set(failing.map((element) => element.id).filter(Boolean)));
+          if (failing.length > 0) {
+            failing[0]?.focus();
+            return;
+          }
+          checkout.complete(section.value, new FormData(form));
+        }}
+      />
+    </SectionFormContext.Provider>
+  );
+}
+
+export type CheckoutFieldProps = Omit<FormFieldProps, "variant" | "invalid">;
+
+/**
+ * A Form Field inside a CheckoutSectionForm. Compose FormFieldLabel, FormFieldInput, and
+ * FormFieldError inside; the error shows, and the control is marked aria-invalid, when Continue
+ * finds the field empty or malformed. The block picks the field style.
+ */
+export function CheckoutField({ inputId, ...props }: CheckoutFieldProps) {
+  const checkout = useCheckout("CheckoutField");
+  const form = useContext(SectionFormContext);
+  if (!form) throw new Error("CheckoutField must be used within CheckoutSectionForm");
+  const generatedId = useId();
+  const id = inputId ?? generatedId;
+  return (
+    <FormField
+      data-slot="checkout-field"
       {...props}
-      onSubmit={(event) => {
-        onSubmit?.(event);
-        if (event.defaultPrevented) return;
-        event.preventDefault();
-        checkout.complete(section.value, new FormData(event.currentTarget));
-      }}
+      inputId={id}
+      invalid={form.invalid.has(id)}
+      variant={checkout.variant === "compact" ? "compact" : "outlined"}
     />
   );
 }

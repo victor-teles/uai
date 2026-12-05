@@ -1,13 +1,15 @@
 import { expect, mock, test } from "bun:test";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { FormField, FormFieldInput, FormFieldLabel } from "@/components/ui/uai/form-field";
+import { FormFieldInput, FormFieldLabel } from "@/components/ui/uai/form-field";
 import { StatusBannerTitle } from "@/components/ui/uai/status-banner";
 import {
   CONTACT_SECTION_VARIANTS,
   ContactSection,
   ContactSectionAvailability,
   ContactSectionError,
+  ContactSectionField,
+  ContactSectionFieldError,
   ContactSectionFields,
   ContactSectionForm,
   type ContactSectionFormProps,
@@ -39,10 +41,11 @@ function Fixture({
       </ContactSectionOptions>
       <ContactSectionForm onSend={onSend} aria-label="Message">
         <ContactSectionFields>
-          <FormField required>
+          <ContactSectionField required>
             <FormFieldLabel>Email</FormFieldLabel>
             <FormFieldInput name="email" type="email" />
-          </FormField>
+            <ContactSectionFieldError />
+          </ContactSectionField>
           <ContactSectionSubmit />
         </ContactSectionFields>
         <ContactSectionError>
@@ -83,6 +86,34 @@ test("validates required fields, then sends and shows success with a reset", asy
   expect(screen.queryByRole("textbox")).toBeNull();
   await user.click(screen.getByRole("button", { name: "Send another message" }));
   expect(screen.getByRole("textbox", { name: /Email/ })).toBeTruthy();
+});
+
+test("shows inline field errors instead of the browser bubble and focuses the first one", async () => {
+  const user = userEvent.setup();
+  const onSend = mock(async () => "success" as const);
+  render(<Fixture onSend={onSend} />);
+  const email = screen.getByRole("textbox", { name: /Email/ }) as HTMLInputElement;
+  const report = mock(() => true);
+  const form = screen.getByRole("form", { name: "Message" }) as HTMLFormElement;
+  form.reportValidity = report;
+  await user.click(screen.getByRole("button", { name: "Send message" }));
+  expect(onSend).not.toHaveBeenCalled();
+  expect(report).not.toHaveBeenCalled();
+  expect(email.getAttribute("aria-invalid")).toBe("true");
+  const error = screen.getByRole("alert");
+  expect(error.textContent).toBe("This field is required.");
+  expect(email.getAttribute("aria-describedby")?.split(" ")).toContain(error.id);
+  expect(document.activeElement).toBe(email);
+  await user.type(email, "kwame");
+  expect(screen.getByRole("alert").textContent).toBe(
+    "Enter an email address, like name@company.com.",
+  );
+  await user.type(email, "@northfield.example");
+  expect(email.getAttribute("aria-invalid")).toBeNull();
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(() => render(<ContactSectionFieldError />)).toThrow(
+    "ContactSectionFieldError must be used within ContactSectionField",
+  );
 });
 
 test("shows an alert and keeps the fields when sending fails", async () => {

@@ -269,14 +269,13 @@ export function PixPaymentQrCode({ children, className, ...props }: PixPaymentQr
       className={cn(
         "relative isolate m-0 grid shrink-0 place-items-center justify-self-center overflow-hidden bg-white shadow-[0_0_0_1px_var(--border)] @min-[520px]/pix:justify-self-start",
         compact ? "size-32 rounded-[10px] p-2.5" : "size-44 rounded-xl p-3.5",
-        "[&_img]:size-full [&_svg]:size-full",
         className,
       )}
       {...props}
     >
       <div
         className={cn(
-          "size-full transition-[filter,opacity] duration-240 ease-out-quint motion-reduce:transition-none",
+          "size-full transition-[filter,opacity] duration-240 [&_img]:size-full [&_svg]:size-full ease-out-quint motion-reduce:transition-none",
           context.status !== "pending" && "opacity-25 blur-[3px]",
         )}
         aria-hidden={context.status !== "pending" || undefined}

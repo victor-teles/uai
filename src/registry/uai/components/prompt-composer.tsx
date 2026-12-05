@@ -113,7 +113,9 @@ type PromptComposerContextValue = {
   addFiles: (files: File[]) => void;
   removeAttachment: (id: string) => void;
   busy: boolean;
+  disabled: boolean;
   invalid: boolean;
+  /** Busy or disabled: blocks submission and edits. Only `disabled` removes the field from focus. */
   locked: boolean;
   canSend: boolean;
   expanded: boolean;
@@ -256,6 +258,8 @@ export function PromptComposer({
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!canSend) return;
+    // Sending from the button disables it; hand focus to the field so it survives the busy state.
+    if ((event.nativeEvent as Partial<SubmitEvent>).submitter) inputRef.current?.focus();
     await onSubmit?.(
       prompt.trim(),
       attachments.map((item) => item.file),
@@ -282,6 +286,7 @@ export function PromptComposer({
       setAttachments((current) => current.filter((item) => item.id !== id));
     },
     busy,
+    disabled,
     invalid,
     locked,
     canSend,
@@ -575,6 +580,7 @@ export function PromptComposerInput({
   className,
   onKeyDown,
   disabled,
+  readOnly,
   ...props
 }: PromptComposerInputProps) {
   const context = usePromptComposer("PromptComposerInput");
@@ -600,7 +606,10 @@ export function PromptComposerInput({
       id={context.inputId}
       rows={1}
       value={context.prompt}
-      disabled={context.locked || disabled}
+      // Busy is read-only, not disabled: a disabled field drops focus to <body> on every send.
+      disabled={context.disabled || disabled}
+      readOnly={context.busy || readOnly}
+      aria-busy={context.busy || undefined}
       aria-label={ariaLabel}
       aria-invalid={context.invalid || undefined}
       placeholder={placeholder}

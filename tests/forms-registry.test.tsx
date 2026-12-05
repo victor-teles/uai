@@ -17,7 +17,7 @@ test("publishes every form source without drift and keeps examples executable", 
   }
 });
 
-test("composes all eight examples together with unique field identifiers", () => {
+test("composes every example together with unique field identifiers", () => {
   const view = render(<FormsCompositionFixture />);
   const ids = Array.from(view.container.querySelectorAll("[id]")).map((element) => element.id);
   expect(new Set(ids).size).toBe(ids.length);

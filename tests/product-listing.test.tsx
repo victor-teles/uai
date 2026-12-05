@@ -9,6 +9,8 @@ import {
   ProductListingCategories,
   ProductListingCategory,
   ProductListingCount,
+  ProductListingFilterOption,
+  ProductListingFilterSelect,
   ProductListingFilters,
   ProductListingMain,
   ProductListingPage,
@@ -102,12 +104,56 @@ test("sorts with a labelled select and resets filters from the keyboard", async 
   const sort = screen.getByLabelText("Sort by");
   expect(sort.textContent).toBe("Featured");
   await user.click(sort);
-  await user.click(screen.getByRole("option", { name: "Price: low to high" }));
+  await user.click(screen.getByRole("menuitemradio", { name: "Price: low to high" }));
   expect(onSort).toHaveBeenCalledWith("price-asc");
   expect(sort.textContent).toBe("Price: low to high");
   screen.getByRole("button", { name: "Reset filters" }).focus();
   await user.keyboard("{Enter}");
   expect(onReset).toHaveBeenCalledTimes(1);
+});
+
+test("a filter select shares the sort control's trigger and floating menu", async () => {
+  const user = userEvent.setup();
+  const onGlaze = mock();
+  render(
+    <ProductListing>
+      <ProductListingFilters>
+        <ProductListingFilterSelect label="Glaze" defaultValue="all" onValueChange={onGlaze}>
+          <ProductListingFilterOption value="all">All glazes</ProductListingFilterOption>
+          <ProductListingFilterOption value="Moss">Moss</ProductListingFilterOption>
+        </ProductListingFilterSelect>
+      </ProductListingFilters>
+      <ProductListingSort defaultValue="featured">
+        <ProductListingSortOption value="featured">Featured</ProductListingSortOption>
+      </ProductListingSort>
+    </ProductListing>,
+  );
+  const glaze = screen.getByLabelText("Glaze");
+  const sort = screen.getByLabelText("Sort by");
+  expect(glaze.dataset.slot).toBe("product-listing-filter-select");
+  expect(glaze.className).toBe(sort.className);
+  expect(glaze.textContent).toBe("All glazes");
+  expect(screen.getByRole("button", { name: "Glaze All glazes" })).toBe(glaze);
+
+  await user.click(glaze);
+  expect(glaze.getAttribute("aria-haspopup")).toBe("menu");
+  const menu = screen.getByRole("menu");
+  expect(menu.className).toContain("rounded-[14px]");
+  expect(menu.className).toContain("duration-180");
+  expect(menu.className).toContain("shadow-[0_0_0_1px_var(--border-strong)");
+  expect(menu.getAttribute("data-side")).toBe("bottom");
+  const moss = screen.getByRole("menuitemradio", { name: "Moss" });
+  expect(moss.getAttribute("aria-checked")).toBe("false");
+  expect(
+    screen.getByRole("menuitemradio", { name: "All glazes" }).getAttribute("aria-checked"),
+  ).toBe("true");
+  await user.click(moss);
+  expect(onGlaze).toHaveBeenCalledWith("Moss");
+  expect(glaze.textContent).toBe("Moss");
+  expect(screen.getByRole("button", { name: "Glaze Moss" })).toBe(glaze);
+  expect(() => render(<ProductListingFilterSelect label="Glaze" />)).toThrow(
+    "ProductListingFilterSelect must be used within ProductListing",
+  );
 });
 
 test("renders every variant and guards regions", () => {
@@ -131,4 +177,23 @@ test("renders every variant and guards regions", () => {
       </ProductListing>,
     ),
   ).toThrow("ProductListingProductName must be used within ProductListingProduct");
+});
+
+test("a named select submits its value with the surrounding form", async () => {
+  const user = userEvent.setup();
+  const { container } = render(
+    <form>
+      <ProductListing>
+        <ProductListingSort name="sort" defaultValue="featured">
+          <ProductListingSortOption value="featured">Featured</ProductListingSortOption>
+          <ProductListingSortOption value="price-asc">Price: low to high</ProductListingSortOption>
+        </ProductListingSort>
+      </ProductListing>
+    </form>,
+  );
+  const form = container.querySelector("form") as HTMLFormElement;
+  expect(new FormData(form).get("sort")).toBe("featured");
+  await user.click(screen.getByLabelText("Sort by"));
+  await user.click(screen.getByRole("menuitemradio", { name: "Price: low to high" }));
+  expect(new FormData(form).get("sort")).toBe("price-asc");
 });
