@@ -53,7 +53,7 @@ ideas:
     title: Brazilian Phone Field
     category: Brazil
     kind: component
-    status: todo
+    status: done
     description: >-
       Phone input that masks Brazilian numbers as you type, telling mobile numbers
       (nine digits after the DDD) from landlines (eight digits), with an optional +55
