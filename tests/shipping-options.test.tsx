@@ -141,6 +141,18 @@ test("keeps one tab stop and submits the choice with the form", () => {
   expect(new FormData(form).get("frete")).toBe("economica");
 });
 
+test("submits nothing while a new quote is pending, failed, or out of coverage", () => {
+  const view = render(<Fixture />);
+  const form = () => screen.getByRole("form", { name: "Entrega" }) as HTMLFormElement;
+  expect(new FormData(form()).get("frete")).toBe("economica");
+  for (const status of ["idle", "quoting", "out-of-coverage", "error"] as const) {
+    view.rerender(<Fixture status={status} />);
+    expect(new FormData(form()).get("frete")).toBe("");
+  }
+  view.rerender(<Fixture status="quoted" />);
+  expect(new FormData(form()).get("frete")).toBe("economica");
+});
+
 test("arrows, Home, and End move focus and selection and skip unavailable options", async () => {
   const user = userEvent.setup();
   const onValueChange = mock((_value: string) => {});
@@ -179,15 +191,21 @@ test("free delivery reads Grátis in success ink", () => {
   expect(price?.firstElementChild?.className).toContain("text-success-ink");
 });
 
-test("quoting shows skeleton rows, marks the root busy, and announces the result", async () => {
+test("quoting shows skeleton rows, marks the list region busy, and announces the result", async () => {
   const view = render(<Fixture status="idle" />);
   expect(screen.queryByRole("radiogroup")).toBeNull();
   expect(screen.getByText("Informe o CEP para ver prazo e valor.")).toBeDefined();
 
   view.rerender(<Fixture status="quoting" />);
   const root = document.querySelector('[data-slot="shipping-options"]');
-  expect(root?.getAttribute("aria-busy")).toBe("true");
+  expect(root?.hasAttribute("aria-busy")).toBe(false);
   const skeleton = document.querySelector('[data-slot="shipping-options-skeleton"]');
+  const region = skeleton?.closest('[aria-busy="true"]');
+  expect(region?.getAttribute("aria-busy")).toBe("true");
+  // The status region must not sit inside the busy subtree, or it is not announced.
+  expect(
+    document.querySelector('[data-slot="shipping-options-status"]')?.closest('[aria-busy="true"]'),
+  ).toBeNull();
   expect(skeleton?.getAttribute("aria-hidden")).toBe("true");
   expect(skeleton?.children).toHaveLength(3);
   expect(screen.queryByRole("radiogroup")).toBeNull();
@@ -195,7 +213,7 @@ test("quoting shows skeleton rows, marks the root busy, and announces the result
   expect(screen.getByRole("button", { name: "Calcular" }).hasAttribute("disabled")).toBe(true);
 
   view.rerender(<Fixture status="quoted" />);
-  expect(root?.hasAttribute("aria-busy")).toBe(false);
+  expect(document.querySelector('[aria-busy="true"]')).toBeNull();
   expect(screen.getByRole("radiogroup", { name: "Opções de entrega" })).toBeDefined();
   expect(status()).toBe("3 opções de entrega. 1 indisponível.");
   // The idle hint collapses, then leaves.

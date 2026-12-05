@@ -15,5 +15,13 @@ export const entry: PreviewEntry = coreEntry({
     compact: { label: "Compact", scene: "Cart drawer" },
   }),
   contentClassName: "uai-preview-narrow",
-  render: (selection) => <ShippingOptionsPreview variant={selection as ShippingOptionsVariant} />,
+  render: (selection) => (
+    <>
+      <ShippingOptionsPreview variant={selection as ShippingOptionsVariant} />
+      {/* Preview-only: the sample carrier's test CEPs, kept out of the usage code. */}
+      <p className="mt-4 text-[12px] leading-4 text-muted-foreground">
+        Teste com 30130-110 (mais opções), 69900-000 (fora da área) ou 00000-000 (falha uma vez).
+      </p>
+    </>
+  ),
 });

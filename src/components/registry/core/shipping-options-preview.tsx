@@ -120,9 +120,7 @@ export function ShippingOptionsPreview({ variant = "list" }: { variant?: Shippin
         }}
         onLookup={quote}
       />
-      <ShippingOptionsHint>
-        Informe o CEP para ver prazo e valor. Experimente 30130-110, 69900-000 ou 00000-000.
-      </ShippingOptionsHint>
+      <ShippingOptionsHint>Informe o CEP para ver prazo e valor.</ShippingOptionsHint>
       <ShippingOptionsList skeletonRows={options.length}>
         {options.map((option) => {
           const Icon = icons[option.id as keyof typeof icons];

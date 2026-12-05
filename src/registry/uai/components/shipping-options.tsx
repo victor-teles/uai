@@ -252,11 +252,25 @@ export function ShippingOptions({
         data-status={status}
         className={cn(shippingOptionsVariants({ variant }), className)}
         {...props}
-        aria-busy={status === "quoting" || undefined}
       >
         {children}
-        {name ? <input type="hidden" name={name} value={current ?? ""} /> : null}
-        <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {name ? (
+          <input
+            type="hidden"
+            data-slot="shipping-options-value"
+            name={name}
+            // Only a choice from the current quote is submitted: never one carried over from a
+            // previous CEP while a new quote is pending, failed, or out of coverage.
+            value={status === "quoted" && chosenShown ? (current ?? "") : ""}
+          />
+        ) : null}
+        <span
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          data-slot="shipping-options-status"
+          className="sr-only"
+        >
           {message}
         </span>
       </div>
@@ -296,10 +310,12 @@ function enabledOptions(list: HTMLElement | null) {
  */
 function Reveal({
   open,
+  busy,
   className,
   children,
 }: {
   open: boolean;
+  busy?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -321,6 +337,7 @@ function Reveal({
   return (
     <div
       data-state={open ? "open" : "closed"}
+      aria-busy={busy || undefined}
       aria-hidden={!open || undefined}
       inert={!open}
       className={cn(
@@ -435,7 +452,9 @@ export function ShippingOptionsList({
   const rows = variant === "compact" ? 1 : skeletonRows;
 
   return (
-    <Reveal open={quoting || status === "quoted"} className={regionGap(variant)}>
+    // aria-busy sits on this region, not the root: a busy ancestor would hold back the
+    // root's status announcement ("Calculando frete…").
+    <Reveal open={quoting || status === "quoted"} busy={quoting} className={regionGap(variant)}>
       {quoting ? (
         <div
           aria-hidden="true"
