@@ -206,8 +206,15 @@ export type PhoneFieldBrProps = Omit<ComponentProps<"div">, "onChange" | "defaul
    * complete. `details.e164` is set only when the number is valid.
    */
   onValueChange?: (value: string, details: PhoneFieldBrDetails) => void;
-  /** Submits the `+55…` value in a hidden input under this name. */
+  /**
+   * Submits the number in E.164 (`+5511912345678`) in a hidden input under this name. The input
+   * stays empty until the number is valid, so a form never posts a partial number.
+   */
   name?: string;
+  /**
+   * Marks the field required for assistive technology and shows the missing-number error after
+   * blur. Hidden inputs skip constraint validation, so check `details.valid` before submitting.
+   */
   required?: boolean;
   /** Forces the invalid state, for example when the server rejects the number. */
   invalid?: boolean;
@@ -398,7 +405,7 @@ export function PhoneFieldBr({
             type="hidden"
             data-slot="phone-field-br-value"
             name={name}
-            value={phoneValue(parts)}
+            value={validation.valid ? phoneValue(parts) : ""}
             disabled={disabled}
           />
         ) : null}
@@ -556,7 +563,9 @@ function PhoneFieldBrDddInput() {
       commit(splitNational(full), { target: "number", digits: full.length - 2, focus: true });
       return;
     }
-    const digits = onlyDigits(value);
+    // No DDD starts with 0, and a leading 0 is a trunk prefix, so the cell ignores it like the
+    // number input does. This keeps the emitted value stable through a controlled round trip.
+    const digits = onlyDigits(value).replace(/^0+/, "");
     if (digits.length > 2) {
       // Typing past the DDD carries the extra digits to the start of the number.
       const overflow = digits.slice(2);
@@ -787,9 +796,11 @@ export function PhoneFieldBrPrefix({ children, className, ...props }: PhoneField
         <>
           <span className="flex h-3.5 w-5 shrink-0 overflow-hidden rounded-[3px] shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_10%,transparent)]">
             <svg viewBox="0 0 20 14" className="size-full" aria-hidden="true" focusable="false">
-              <rect width="20" height="14" className="fill-success" />
-              <path d="M10 1.8 18.2 7 10 12.2 1.8 7Z" className="fill-warning" />
-              <circle cx="10" cy="7" r="3.2" className="fill-primary" />
+              {/* The flag's own colours, an approved exception to the token rule (V1): theme
+                  tokens turned the diamond orange and put the accent on decoration. */}
+              <rect width="20" height="14" fill="#009C3B" />
+              <path d="M10 1.8 18.2 7 10 12.2 1.8 7Z" fill="#FFDF00" />
+              <circle cx="10" cy="7" r="3.2" fill="#002776" />
             </svg>
           </span>
           +55
