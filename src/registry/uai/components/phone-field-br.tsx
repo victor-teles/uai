@@ -206,8 +206,15 @@ export type PhoneFieldBrProps = Omit<ComponentProps<"div">, "onChange" | "defaul
    * complete. `details.e164` is set only when the number is valid.
    */
   onValueChange?: (value: string, details: PhoneFieldBrDetails) => void;
-  /** Submits the `+55…` value in a hidden input under this name. */
+  /**
+   * Submits the number in E.164 (`+5511912345678`) in a hidden input under this name. The input
+   * stays empty until the number is valid, so a form never posts a partial number.
+   */
   name?: string;
+  /**
+   * Marks the field required for assistive technology and shows the missing-number error after
+   * blur. Hidden inputs skip constraint validation, so check `details.valid` before submitting.
+   */
   required?: boolean;
   /** Forces the invalid state, for example when the server rejects the number. */
   invalid?: boolean;
@@ -398,7 +405,7 @@ export function PhoneFieldBr({
             type="hidden"
             data-slot="phone-field-br-value"
             name={name}
-            value={phoneValue(parts)}
+            value={validation.valid ? phoneValue(parts) : ""}
             disabled={disabled}
           />
         ) : null}
@@ -556,7 +563,9 @@ function PhoneFieldBrDddInput() {
       commit(splitNational(full), { target: "number", digits: full.length - 2, focus: true });
       return;
     }
-    const digits = onlyDigits(value);
+    // No DDD starts with 0, and a leading 0 is a trunk prefix, so the cell ignores it like the
+    // number input does. This keeps the emitted value stable through a controlled round trip.
+    const digits = onlyDigits(value).replace(/^0+/, "");
     if (digits.length > 2) {
       // Typing past the DDD carries the extra digits to the start of the number.
       const overflow = digits.slice(2);

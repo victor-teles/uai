@@ -344,6 +344,28 @@ test("split moves focus between the DDD and the number", async () => {
   expect(number).toHaveProperty("value", "3456-7890");
 });
 
+test("the form posts nothing until the number is valid", async () => {
+  const user = userEvent.setup();
+  const view = render(<Fixture />);
+  const input = screen.getByRole("textbox", { name: /Celular/ });
+  await user.type(input, "119123");
+  expect(hidden(view.container)?.value).toBe("");
+  await user.type(input, "45678");
+  expect(hidden(view.container)?.value).toBe("+5511912345678");
+});
+
+test("the split DDD cell ignores a leading 0, controlled or not", async () => {
+  const user = userEvent.setup();
+  const values: string[] = [];
+  render(<Fixture variant="split" onValueChange={(next) => values.push(next)} />);
+  const ddd = screen.getByRole("textbox", { name: /DDD/ });
+  await user.type(ddd, "0");
+  expect(ddd).toHaveProperty("value", "");
+  await user.type(ddd, "11");
+  expect(ddd).toHaveProperty("value", "11");
+  expect(values.some((value) => value.startsWith("+550"))).toBe(false);
+});
+
 test("controlled values in any format stay in sync", async () => {
   const user = userEvent.setup();
   const view = render(<Fixture value="+5511912345678" />);
