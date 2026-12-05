@@ -178,7 +178,7 @@ A checked entry is in the registry. An unchecked entry is not built yet; _queued
 - [x] **Waitlist Section** — Collect interest with qualification fields, consent, and confirmation.
 - [x] **Contact Section** — Combine contact options, availability, form states, and expectations.
 - [ ] **Site Header** — Combine brand, grouped navigation menus, a primary action, a mobile sheet, and a slot for the announcement bar.
-- [ ] **Site Footer** — Group link columns, newsletter sign-up, language and theme controls, and legal links.
+- [x] **Site Footer** — Group link columns, newsletter sign-up, language and theme controls, and legal links.
 - [ ] **Customer Story** — Present a case study with result metrics, pull quotes, company facts, and related stories.
 - [ ] **Savings Estimator** — Calculate and explain savings from editable assumptions with a shareable, currency-aware result.
 

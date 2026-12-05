@@ -4,6 +4,7 @@ import { FaqSectionPreview } from "@/components/registry/marketing-blocks/faq-se
 import { FeatureShowcasePreview } from "@/components/registry/marketing-blocks/feature-showcase-preview";
 import { HeroSectionPreview } from "@/components/registry/marketing-blocks/hero-section-preview";
 import { PricingSectionPreview } from "@/components/registry/marketing-blocks/pricing-section-preview";
+import { SiteFooterPreview } from "@/components/registry/marketing-blocks/site-footer-preview";
 import { TestimonialsSectionPreview } from "@/components/registry/marketing-blocks/testimonials-section-preview";
 import { WaitlistSectionPreview } from "@/components/registry/marketing-blocks/waitlist-section-preview";
 
@@ -16,6 +17,7 @@ export function MarketingBlocksCompositionFixture() {
       <TestimonialsSectionPreview />
       <FaqSectionPreview />
       <CallToActionPreview />
+      <SiteFooterPreview />
       <WaitlistSectionPreview />
       <ContactSectionPreview />
     </>

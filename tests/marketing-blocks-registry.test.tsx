@@ -11,6 +11,7 @@ test("publishes every marketing block without drift and keeps examples executabl
     "testimonials-section",
     "faq-section",
     "call-to-action",
+    "site-footer",
     "waitlist-section",
     "contact-section",
   ]);
@@ -31,7 +32,7 @@ test("publishes every marketing block without drift and keeps examples executabl
   }
 });
 
-test("composes all eight blocks together with unique identifiers", () => {
+test("composes every block together with unique identifiers", () => {
   const view = render(<MarketingBlocksCompositionFixture />);
   const ids = Array.from(view.container.querySelectorAll("[id]")).map((element) => element.id);
   expect(new Set(ids).size).toBe(ids.length);
