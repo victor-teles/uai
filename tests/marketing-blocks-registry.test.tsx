@@ -6,6 +6,7 @@ import { MarketingBlocksCompositionFixture } from "./marketing-blocks-compositio
 test("publishes every marketing block without drift and keeps examples executable", async () => {
   expect(marketingBlocksCatalog.map((item) => item.id)).toEqual([
     "hero-section",
+    "site-header",
     "feature-showcase",
     "pricing-section",
     "testimonials-section",
@@ -31,7 +32,7 @@ test("publishes every marketing block without drift and keeps examples executabl
   }
 });
 
-test("composes all eight blocks together with unique identifiers", () => {
+test("composes every marketing block together with unique identifiers", () => {
   const view = render(<MarketingBlocksCompositionFixture />);
   const ids = Array.from(view.container.querySelectorAll("[id]")).map((element) => element.id);
   expect(new Set(ids).size).toBe(ids.length);

@@ -1,0 +1,23 @@
+{
+  "name": "site-header",
+  "type": "registry:block",
+  "title": "Site Header",
+  "description": "Brand, grouped navigation menus, a primary action, a mobile sheet, and a place for an announcement.",
+  "registryDependencies": [
+    "button",
+    "collapsible",
+    "sheet",
+    "https://uaiblocks.dev/r/announcement-bar.json",
+    "https://uaiblocks.dev/r/uai-theme.json",
+    "https://uaiblocks.dev/r/uai-utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/registry/uai/blocks/site-header.tsx",
+      "type": "registry:component",
+      "target": "@components/uai/site-header.tsx"
+    }
+  ],
+  "categories": ["marketing", "navigation"],
+  "dependencies": ["class-variance-authority", "lucide-react"]
+}
