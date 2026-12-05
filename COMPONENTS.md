@@ -156,7 +156,7 @@ A checked entry is in the registry. An unchecked entry is not built yet; _queued
 - [x] **Boleto Payment** — Present a boleto with the linha digitável, copy, a drawn barcode, due-date urgency, and a Pix tab.
 - [x] **Pix Automático** — Authorize recurring Pix with clear terms, QR code or bank app, a waiting state, and the next charges.
 - [ ] **Nota Fiscal Summary** — Summarize an issued NF-e or NFS-e with number, issuer, total, chave de acesso, and DANFE and XML links. _Queued._
-- [ ] **Brazilian Phone Field** — Mask mobile and landline numbers, validate the DDD, and expose the value in E.164. _Queued._
+- [x] **Brazilian Phone Field** — Mask mobile and landline numbers, validate the DDD, and expose the value in E.164.
 - [ ] **Holiday Calendar** — Mark feriados on a month calendar and count business days from data the consumer supplies. _Queued._
 - [ ] **Money Field** — Type an amount cents-first with the `R$ 0,00` mask, a currency prefix, limits, and inline range feedback.
 - [ ] **Pix Key Field** — Detect a Pix key as CPF, CNPJ, phone, e-mail, or random key, then mask and validate it.
