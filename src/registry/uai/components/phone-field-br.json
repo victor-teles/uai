@@ -1,0 +1,22 @@
+{
+  "name": "phone-field-br",
+  "type": "registry:ui",
+  "title": "Brazilian Phone Field",
+  "description": "A Brazilian phone field that masks mobile and landline numbers, checks the DDD, and hands over E.164, with prefix, plain, and split variants.",
+  "dependencies": ["class-variance-authority", "lucide-react"],
+  "registryDependencies": [
+    "badge",
+    "input",
+    "label",
+    "https://uaiblocks.dev/r/uai-theme.json",
+    "https://uaiblocks.dev/r/uai-utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/registry/uai/components/phone-field-br.tsx",
+      "type": "registry:ui",
+      "target": "@ui/uai/phone-field-br.tsx"
+    }
+  ],
+  "categories": ["brazil", "forms"]
+}

@@ -10,6 +10,16 @@
       "scope": "Height animation on the command-menu result list as it filters, per Designer's redesign spec (uai-design/redesign/command-menu/spec.md).",
       "approvedBy": "Victor Mesquita",
       "approved": "2026-10-15"
+    },
+    {
+      "id": "V1",
+      "rule": "no-literal-color",
+      "item": "phone-field-br",
+      "file": "src/registry/uai/components/phone-field-br.tsx",
+      "properties": ["#009c3b", "#ffdf00", "#002776"],
+      "scope": "The Brazilian flag in the prefix variant uses the flag's own green, yellow, and blue. Theme tokens drew the diamond orange and filled the circle with the accent.",
+      "approvedBy": "Victor Mesquita",
+      "approved": "2026-12-05"
     }
   ]
 }

@@ -7,6 +7,7 @@ test("publishes every Brazil source without drift and keeps examples executable"
   expect(brazilCatalog.map((item) => item.id)).toEqual([
     "document-field",
     "cep-field",
+    "phone-field-br",
     "pix-payment",
     "boleto-payment",
     "installment-picker",
