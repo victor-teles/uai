@@ -98,6 +98,15 @@ import {
   QuantityPickerMessage,
 } from "@/registry/uai/components/quantity-picker";
 import {
+  ShippingOption,
+  ShippingOptionEstimate,
+  ShippingOptionLabel,
+  ShippingOptionPrice,
+  ShippingOptions,
+  ShippingOptionsCep,
+  ShippingOptionsList,
+} from "@/registry/uai/components/shipping-options";
+import {
   SignInCard,
   SignInCardBody,
   SignInCardDivider,
@@ -286,6 +295,16 @@ export function RegistryCompositionFixture() {
           <PriceSummaryTotal>$72.00</PriceSummaryTotal>
         </PriceSummaryList>
       </PriceSummary>
+      <ShippingOptions variant="cards" status="quoted" defaultValue="padrao">
+        <ShippingOptionsCep defaultValue="30130110" />
+        <ShippingOptionsList>
+          <ShippingOption value="padrao">
+            <ShippingOptionLabel>Padrão</ShippingOptionLabel>
+            <ShippingOptionEstimate>3 a 5 dias úteis</ShippingOptionEstimate>
+            <ShippingOptionPrice value={0} />
+          </ShippingOption>
+        </ShippingOptionsList>
+      </ShippingOptions>
       <OrderStatus variant="plain">
         <OrderStatusHeader>
           <OrderStatusTitle>Arriving Friday</OrderStatusTitle>

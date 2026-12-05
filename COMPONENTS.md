@@ -96,7 +96,7 @@ A checked entry is in the registry. An unchecked entry is not built yet; _queued
 
 ### Commerce components
 
-- [ ] **Shipping Options** — Quote delivery by postal code and choose between carriers, pickup, and express with price, estimate, and unavailable states.
+- [x] **Shipping Options** — Quote delivery by postal code and choose between carriers, pickup, and express with price, estimate, and unavailable states.
 - [ ] **Delivery Slot Picker** — Select a date and time window with capacity, price, and recovery when the selection expires.
 - [ ] **Price Tag** — Show price, compare-at price, discount, and an installment line in one locale-aware unit.
 - [ ] **Variant Picker** — Select color, size, and other options with sold-out, low-stock, and cross-option availability.

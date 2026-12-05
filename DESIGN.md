@@ -831,6 +831,49 @@ produce the final amount without owning cart calculations or currency formatting
 - **Preview:** Demonstrate Card, Plain, and Compact against the same realistic order so
   the switcher compares visual treatment rather than changing the data scenario.
 
+### Shipping Options
+
+A delivery quote by CEP and one choice among carriers, pickup, and express, without owning
+carrier rates, coverage rules, or the quote request.
+
+- **Composition:** Cep, Hint, List, Option, Icon, Label, Estimate, Description, Price,
+  Reason, Toggle, Empty, Error, and Retry remain named replaceable regions. The CEP region
+  composes CEP Field (a registry dependency) and follows the root: the compact field in
+  Compact, the lookup spinner while quoting, and the success border once quoted. Consumers
+  pass `status` (idle, quoting, quoted, out-of-coverage, error) and compose the options the
+  quote returned; the root owns the choice, the roving tab stop, and a polite status.
+- **Options:** Each option is a `role="radio"` button named by its label and described by
+  its price, estimate, carrier, and reason. The label is 13/500 ink, the estimate 12px muted,
+  and the carrier 12px subtle. Prices are 13/500 tabular BRL; zero reads "Grátis" in success
+  ink, with the struck price in 11.5px subtle when the consumer passes `compareAt`. The radio
+  dot is a 1.5px `subtle-foreground` ring that fills with ink, never the accent. Unavailable
+  options keep their row, mute the label and price, dim the icon and dot to 55%, and show
+  the reason in 12px muted text; arrow keys skip them.
+- **Variants:** List is a 14px card of hairline rows (dot, 32px raised icon tile, label,
+  estimate, and carrier, with the price on the right). Cards lays the options out as 12px
+  tiles, two per row from a 360px container, with the icon and dot on top, the text
+  stacked, and the price pinned to the bottom; tiles take a strong inset ring on hover, an
+  ink ring when chosen, and press to 0.97. Compact is a 12px card of 10px rows at 12.5px
+  type with no icon tile and the carrier kept for screen readers only; once an option is
+  chosen it folds every other option away with `grid-template-rows` (300ms quint) and a
+  ghost "Alterar entrega" pill unfolds them. Arrow keys unfold the list, choosing folds it
+  back, and Escape folds it onto the choice.
+- **States:** Idle is a raised 12px hint with a truck icon. Quoting swaps the options for
+  skeleton rows at the loaded geometry (same areas, line heights, and tile; one row in
+  Compact) with the shared shimmer, and marks the root busy. Out of coverage and a failed
+  quote are 14px cards (12px in Compact) with a 32px icon tile, an ink title, and muted
+  detail; the failure tile is danger-tinted and holds a secondary Retry pill that moves focus
+  back to the CEP, which stays filled in. The polite status announces the quote ("3 opções
+  de entrega. 1 indisponível."), the coverage or failure message, and each new choice with
+  its price and estimate.
+- **Motion:** Each state region opens with `grid-template-rows` from `@starting-style` in
+  300ms quint, fades in over 200ms, and on exit fades in 150ms while it collapses, then
+  unmounts. Options fade up 4px in 240ms as a quote lands, 40ms apart, with the sixth and
+  later together. Reduced motion drops the height change, the rise, and the shimmer.
+- **Preview:** An invented Belo Horizonte store, Casa Aroeira, quotes a São Paulo CEP where
+  Expressa is unavailable. Any CEP starting with 3 adds same-day Expressa and store pickup,
+  69900-000 is outside coverage, and 00000-000 fails once so Retry is visible.
+
 ### Order Status
 
 A read-only fulfillment timeline that keeps order stages, carrier facts, and support
