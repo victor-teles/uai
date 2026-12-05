@@ -1,0 +1,34 @@
+{
+  "name": "checkout-brasil",
+  "type": "registry:block",
+  "title": "Checkout Brasil",
+  "description": "A Brazilian checkout: CPF or CNPJ and phone, the address and shipping from one CEP, Pix, card in installments, or boleto, and a confirmation that keeps the Pix code or the boleto, in stepped, accordion, and split layouts.",
+  "dependencies": ["class-variance-authority", "lucide-react"],
+  "registryDependencies": [
+    "button",
+    "https://uaiblocks.dev/r/uai-theme.json",
+    "https://uaiblocks.dev/r/address-form.json",
+    "https://uaiblocks.dev/r/boleto-payment.json",
+    "https://uaiblocks.dev/r/cart-item.json",
+    "https://uaiblocks.dev/r/cep-field.json",
+    "https://uaiblocks.dev/r/coupon-field.json",
+    "https://uaiblocks.dev/r/document-field.json",
+    "https://uaiblocks.dev/r/form-field.json",
+    "https://uaiblocks.dev/r/installment-picker.json",
+    "https://uaiblocks.dev/r/payment-method-picker.json",
+    "https://uaiblocks.dev/r/phone-field-br.json",
+    "https://uaiblocks.dev/r/pix-payment.json",
+    "https://uaiblocks.dev/r/price-summary.json",
+    "https://uaiblocks.dev/r/shipping-options.json",
+    "https://uaiblocks.dev/r/step-indicator.json",
+    "https://uaiblocks.dev/r/uai-utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/registry/uai/blocks/checkout-brasil.tsx",
+      "type": "registry:component",
+      "target": "@components/uai/checkout-brasil.tsx"
+    }
+  ],
+  "categories": ["brazil", "checkout", "commerce"]
+}

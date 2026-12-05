@@ -2,8 +2,10 @@ import { expect, test } from "bun:test";
 import { render } from "@testing-library/react";
 import { AddressFormPreview } from "@/components/registry/brazil-blocks/address-form-preview";
 import { brazilBlocksCatalog } from "@/components/registry/brazil-blocks/catalog";
+import { CheckoutBrasilPreview } from "@/components/registry/brazil-blocks/checkout-brasil-preview";
 import { getPreviewControl } from "@/components/registry/registry-preview";
 import { ADDRESS_FORM_VARIANTS } from "@/registry/uai/blocks/address-form";
+import { CHECKOUT_BRASIL_VARIANTS } from "@/registry/uai/blocks/checkout-brasil";
 
 test("publishes every Brazil block without drift and keeps examples executable", async () => {
   // Derived, not counted: every preview file in the group has a catalog entry and the reverse.
@@ -42,9 +44,25 @@ test("the preview control offers every Address Form variant", () => {
   ]);
 });
 
+test("the preview control offers every Checkout Brasil variant", () => {
+  expect(getPreviewControl("checkout-brasil")?.options.map((option) => option.id)).toEqual([
+    ...CHECKOUT_BRASIL_VARIANTS,
+  ]);
+});
+
 test("renders every variant with unique identifiers", () => {
   for (const variant of ADDRESS_FORM_VARIANTS) {
     const view = render(<AddressFormPreview variant={variant} />);
+    const ids = Array.from(view.container.querySelectorAll("[id]")).map((element) => element.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(view.container.querySelector(`[data-variant="${variant}"]`)).not.toBeNull();
+    view.unmount();
+  }
+});
+
+test("renders every Checkout Brasil variant with unique identifiers", () => {
+  for (const variant of CHECKOUT_BRASIL_VARIANTS) {
+    const view = render(<CheckoutBrasilPreview variant={variant} />);
     const ids = Array.from(view.container.querySelectorAll("[id]")).map((element) => element.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(view.container.querySelector(`[data-variant="${variant}"]`)).not.toBeNull();
