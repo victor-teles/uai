@@ -123,6 +123,12 @@ with the shadcn CLI or by copying the distributable source manually. Installed c
 - Price Summary keeps order amounts composable and semantic while giving subtotal,
   discounts, shipping, taxes, and total an explicit visual hierarchy. It ships card,
   plain, and compact variants for checkout, payment, and cart contexts.
+- Shipping Options quotes delivery by CEP through CEP Field and keeps one choice among
+  carriers, pickup, and express with price, estimate, and unavailable reasons, while
+  leaving rates, coverage, and the quote request with the consuming checkout. It owns the
+  quoting, out-of-coverage, and failed-quote states, a polite status for the quote and the
+  choice, and ships list, cards, and compact variants for checkout steps, product pages,
+  and cart drawers.
 - Order Status keeps fulfillment stages, tracking facts, and support actions composable
   while leaving carrier data and order updates with the consuming application. It ships
   card, plain, and compact variants for account, confirmation, and drawer contexts.

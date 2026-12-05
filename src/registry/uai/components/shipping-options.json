@@ -1,0 +1,22 @@
+{
+  "name": "shipping-options",
+  "type": "registry:ui",
+  "title": "Shipping Options",
+  "description": "Quote delivery by CEP and choose between carriers, pickup, and express, with list, cards, and compact variants.",
+  "dependencies": ["class-variance-authority", "lucide-react"],
+  "registryDependencies": [
+    "button",
+    "skeleton",
+    "https://uaiblocks.dev/r/cep-field.json",
+    "https://uaiblocks.dev/r/uai-theme.json",
+    "https://uaiblocks.dev/r/uai-utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/registry/uai/components/shipping-options.tsx",
+      "type": "registry:ui",
+      "target": "@ui/uai/shipping-options.tsx"
+    }
+  ],
+  "categories": ["commerce", "brazil"]
+}

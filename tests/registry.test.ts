@@ -273,6 +273,29 @@ describe("Uai registry", () => {
     expect(source).not.toContain("items:");
   });
 
+  test("shipping options composes the CEP quote, the choice, and its states", async () => {
+    const source = await Bun.file("src/registry/uai/components/shipping-options.tsx").text();
+
+    expect(source).toContain('["list", "cards", "compact"]');
+    expect(source).toContain("export type ShippingOptionsVariant");
+    expect(source).toContain("export type ShippingOptionsStatus");
+    expect(source).toContain("export function ShippingOptionsCep");
+    expect(source).toContain("export function ShippingOptionsList");
+    expect(source).toContain("export function ShippingOption(");
+    expect(source).toContain("export function ShippingOptionLabel");
+    expect(source).toContain("export function ShippingOptionDescription");
+    expect(source).toContain("export function ShippingOptionEstimate");
+    expect(source).toContain("export function ShippingOptionPrice");
+    expect(source).toContain("export function ShippingOptionReason");
+    expect(source).toContain("export function ShippingOptionsToggle");
+    expect(source).toContain("export function ShippingOptionsEmpty");
+    expect(source).toContain("export function ShippingOptionsError");
+    expect(source).toContain("export function ShippingOptionsRetry");
+    expect(source).toContain("@/components/ui/uai/cep-field");
+    expect(source).toContain('role="radio"');
+    expect(source).not.toMatch(/\boptions:\s*\[/);
+  });
+
   test("quantity picker composes limits, direct input, and stock feedback", async () => {
     const source = await Bun.file("src/registry/uai/components/quantity-picker.tsx").text();
 
