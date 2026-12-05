@@ -122,4 +122,15 @@ describe("premium lint", () => {
       "cheap-properties",
     );
   });
+
+  test("honors approved literal colours only for their file and value", () => {
+    const phone = "src/registry/uai/components/phone-field-br.tsx";
+    const colors = (file: string, source: string) =>
+      lintSource(file, source).filter((finding) => finding.rule === "no-literal-color");
+    expect(colors(phone, `<rect fill="#009C3B" /><path fill="#FFDF00" />`)).toEqual([]);
+    expect(colors(phone, `<circle fill="#ff0000" />`)).toHaveLength(1);
+    expect(
+      colors("src/registry/uai/components/cep-field.tsx", `<rect fill="#009C3B" />`),
+    ).toHaveLength(1);
+  });
 });

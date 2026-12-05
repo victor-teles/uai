@@ -24,7 +24,8 @@
  *
  * §10 names the first 14. `cheap-properties` covers E5, which the rubric marks
  * `lint` but §10 doesn't name. Approved deviations live in
- * `quality/premium-exceptions.json` (the rubric itself has no exceptions section).
+ * `quality/premium-exceptions.json` (the rubric itself has no exceptions section);
+ * `cheap-properties` and `no-literal-color` (hex values, lowercased) honour them.
  */
 
 import exceptionsFile from "../quality/premium-exceptions.json";
@@ -292,7 +293,8 @@ export function lintSource(
   for (const match of code.matchAll(
     /(?<![\w&/])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/g,
   )) {
-    add("no-literal-color", match[0].toLowerCase());
+    const hex = match[0].toLowerCase();
+    if (!isExcepted("no-literal-color", file, hex, exceptions)) add("no-literal-color", hex);
   }
   for (const match of code.matchAll(/\b(?:rgba?|hsla?|oklch|oklab)\([^)]*\)/g)) {
     const value = match[0].replace(/[\s_]+/g, " ");

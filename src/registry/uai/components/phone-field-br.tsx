@@ -796,9 +796,11 @@ export function PhoneFieldBrPrefix({ children, className, ...props }: PhoneField
         <>
           <span className="flex h-3.5 w-5 shrink-0 overflow-hidden rounded-[3px] shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_10%,transparent)]">
             <svg viewBox="0 0 20 14" className="size-full" aria-hidden="true" focusable="false">
-              <rect width="20" height="14" className="fill-success" />
-              <path d="M10 1.8 18.2 7 10 12.2 1.8 7Z" className="fill-warning" />
-              <circle cx="10" cy="7" r="3.2" className="fill-primary" />
+              {/* The flag's own colours, an approved exception to the token rule (V1): theme
+                  tokens turned the diamond orange and put the accent on decoration. */}
+              <rect width="20" height="14" fill="#009C3B" />
+              <path d="M10 1.8 18.2 7 10 12.2 1.8 7Z" fill="#FFDF00" />
+              <circle cx="10" cy="7" r="3.2" fill="#002776" />
             </svg>
           </span>
           +55
