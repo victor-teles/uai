@@ -12,6 +12,7 @@ test("publishes every marketing block without drift and keeps examples executabl
     "testimonials-section",
     "faq-section",
     "call-to-action",
+    "site-footer",
     "waitlist-section",
     "contact-section",
   ]);

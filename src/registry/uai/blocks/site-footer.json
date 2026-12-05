@@ -1,0 +1,24 @@
+{
+  "name": "site-footer",
+  "type": "registry:block",
+  "title": "Site Footer",
+  "description": "Link columns, newsletter sign-up, language and theme controls, and legal links.",
+  "dependencies": ["class-variance-authority", "lucide-react"],
+  "registryDependencies": [
+    "button",
+    "collapsible",
+    "select",
+    "toggle",
+    "https://uaiblocks.dev/r/uai-theme.json",
+    "https://uaiblocks.dev/r/newsletter-form.json",
+    "https://uaiblocks.dev/r/uai-utils.json"
+  ],
+  "files": [
+    {
+      "path": "src/registry/uai/blocks/site-footer.tsx",
+      "type": "registry:component",
+      "target": "@components/uai/site-footer.tsx"
+    }
+  ],
+  "categories": ["marketing", "navigation"]
+}
